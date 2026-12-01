@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Omni-Tell Goldfish Simulator</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%23818cf8'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%23818cf8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-panel: #131c31;
+      --bg-card: #1e293b;
+      --bg-card-hover: #27354f;
+      --border-subtle: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-purple: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.35;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      background: #1e293b;
+      color: var(--text-main);
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button.btn-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+
+    button.btn-emerald {
+      background: #059669;
+      border-color: #34d399;
+      color: #fff;
+    }
+
+    button.btn-amber {
+      background: #b45309;
+      border-color: #fbbf24;
+      color: #fff;
+    }
+
+    button.btn-rose {
+      background: #be123c;
+      border-color: #fb7185;
+      color: #fff;
+    }
+
+    button.btn-purple {
+      background: #6d28d9;
+      border-color: #c084fc;
+      color: #fff;
+    }
+
+    /* Top Status Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .stat-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 3px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .life-val {
+      color: var(--accent-emerald);
+      font-size: 14px;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .life-val.low {
+      color: var(--accent-rose);
+    }
+
+    /* Card Detail Inspector Bar */
+    .inspector {
+      background: #111827;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 5px 8px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inspector-text {
+      font-size: 11px;
+      color: #cbd5e1;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .inspector-title {
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-right: 6px;
+    }
+
+    /* Mana Pool Helper */
+    .manabar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 8px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      flex-wrap: wrap;
+    }
+
+    .mana-pip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      background: #1e293b;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+    }
+
+    .mana-pip button {
+      padding: 1px 5px;
+      font-size: 10px;
+    }
+
+    /* Main Battlefield Area */
+    .main-area {
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .bf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 6px;
+      min-height: 145px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px;
+      align-content: start;
+    }
+
+    .bf-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: #64748b;
+      padding: 36px 8px;
+      font-size: 12px;
+    }
+
+    .bf-card {
+      background: var(--bg-card);
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      position: relative;
+      transition: transform 0.15s, opacity 0.15s, border-color 0.15s;
+    }
+
+    .bf-card.tapped {
+      transform: rotate(4deg);
+      opacity: 0.68;
+      border-color: #64748b;
+      background: #162032;
+    }
+
+    .bf-card-name {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .bf-card-sub {
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .bf-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 2px;
+    }
+
+    .bf-controls button {
+      padding: 2px 4px;
+      font-size: 9.5px;
+      flex: 1;
+    }
+
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    .counter-pill button {
+      padding: 0 4px;
+      font-size: 10px;
+      border: none;
+      background: transparent;
+      color: #fff;
+    }
+
+    /* Card Type Borders */
+    .type-land { border-left: 3px solid #f59e0b; }
+    .type-creature { border-left: 3px solid #10b981; }
+    .type-spell { border-left: 3px solid #38bdf8; }
+    .type-perm { border-left: 3px solid #a855f7; }
+    .type-token { border-left: 3px solid #eab308; border-style: dashed; }
+
+    /* Hand Area - Full Width 7-Column Grid */
+    .hand-section {
+      padding: 6px 6px 12px 6px;
+      background: #0d1526;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .hand-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 5px;
+      min-height: 126px;
+    }
+
+    .hand-card {
+      background: var(--bg-card);
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 4px 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 120px;
+      overflow: hidden;
+    }
+
+    .hand-card.selected {
+      outline: 2px solid var(--accent-blue);
+      background: #24334d;
+    }
+
+    .hand-card.mull-marked {
+      outline: 2px solid var(--accent-rose);
+      background: #3b1824;
+    }
+
+    .hand-cost {
+      font-size: 9px;
+      color: var(--text-muted);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hand-name-ja {
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: #f8fafc;
+      word-break: break-all;
+      margin: 2px 0;
+    }
+
+    .hand-name-en {
+      font-size: 8.5px;
+      color: #94a3b8;
+      line-height: 1.1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hand-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      margin-top: 4px;
+    }
+
+    .hand-btns button {
+      padding: 3px 1px;
+      font-size: 9.5px;
+      border-radius: 3px;
+      text-align: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 8px 12px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    .list-row-actions {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mulligan-banner {
+      background: #4c0519;
+      border: 1px solid #fb7185;
+      padding: 6px 8px;
+      border-radius: 6px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mulligan-banner.active {
+      display: flex;
+    }
+
+    .miracle-toast {
+      background: #312e81;
+      border: 1px solid #818cf8;
+      padding: 5px 8px;
+      border-radius: 6px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .miracle-toast.active {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="stat-group">
+      <span class="badge">
+        ライフ:
+        <button onclick="changeLife(-1)">-1</button>
+        <span id="lifeVal" class="life-val">20</span>
+        <button onclick="changeLife(1)">+1</button>
+        <button class="btn-rose" onclick="changeLife(-2)" title="古えの墳墓">墳墓-2</button>
+        <button class="btn-purple" onclick="griselbrandDraw()" title="グリセルブランド: 7点支払い7ドロー">グリセル-7/+7</button>
+      </span>
+      <span class="badge">
+        T<span id="turnVal">1</span>
+        <button class="btn-primary" onclick="nextTurn()">次ターン(アンタップ+1引)</button>
+      </span>
+    </div>
+
+    <div class="stat-group">
+      <button class="btn-emerald" onclick="drawCards(1)">+1引</button>
+      <button onclick="openTopModal(5)">🔍トップ確認</button>
+      <button onclick="startMulligan()">マリガン(<span id="mullCount">0</span>)</button>
+      <button onclick="resetGame()">リセット</button>
+      <span class="badge" id="auditBadge">総計:60枚</span>
+    </div>
+  </div>
+
+  <!-- Card Inspector -->
+  <div class="inspector">
+    <div class="inspector-text" id="inspectorText">
+      <span class="inspector-title">カード詳細</span>カードをタップすると日本語・英語の効果テキストが表示されます。
+    </div>
+    <button onclick="openSideboardModal()">サイド(<span id="sbCount">15</span>)</button>
+  </div>
+
+  <!-- Mana & Token Quick Helper -->
+  <div class="manabar">
+    <div class="stat-group">
+      <span class="mana-pip">白(W): <b id="manaW">0</b> <button onclick="addMana('W',1)">+</button><button onclick="addMana('W',-1)">-</button></span>
+      <span class="mana-pip">青(U): <b id="manaU">0</b> <button onclick="addMana('U',1)">+</button><button onclick="addMana('U',-1)">-</button></span>
+      <span class="mana-pip">無(C): <b id="manaC">0</b> <button onclick="addMana('C',1)">+</button><button onclick="addMana('C',-1)">-</button></span>
+      <button onclick="resetMana()">マナ空</button>
+    </div>
+    <div class="stat-group">
+      <button class="btn-amber" onclick="createTreasure()">+宝物トークン</button>
+      <button onclick="untapAll()">全アンタップ</button>
+    </div>
+  </div>
+
+  <!-- Main Area -->
+  <div class="main-area">
+    <!-- Miracle / Draw Notification -->
+    <div id="miracleToast" class="miracle-toast">
+      <span id="miracleMsg">ドローしたカード</span>
+      <button onclick="hideMiracleToast()">閉じる</button>
+    </div>
+
+    <!-- London Mulligan Banner -->
+    <div id="mulliganBanner" class="mulligan-banner">
+      <span>ロンドン・マリガン中：手札から <b id="mullNeed">0</b> 枚選択してボトムへ戻してください（選択中: <b id="mullSelected">0</b>枚）</span>
+      <button class="btn-rose" onclick="confirmMulliganBottom()">選択カードをボトムへ確定</button>
+    </div>
+
+    <!-- Battlefield Header -->
+    <div class="section-header">
+      <span class="section-title">戦場 / Battlefield (<span id="bfCount">0</span>)</span>
+      <div class="stat-group">
+        <button class="btn-primary" onclick="openSearchModal()">🔍 山札を探す (<span id="libCount">53</span>)</button>
+        <button onclick="shuffleLibrary()">シャッフル</button>
+        <button onclick="openZoneModal('graveyard')">墓地 (<span id="gyCount">0</span>)</button>
+        <button onclick="openZoneModal('exile')">追放 (<span id="exCount">0</span>)</button>
+      </div>
+    </div>
+
+    <!-- Battlefield Grid -->
+    <div id="bfGrid" class="bf-grid">
+      <div class="bf-empty">戦場にカードはありません。手札の「戦」ボタンで場に出せます。</div>
+    </div>
+  </div>
+
+  <!-- Hand Area (Full-Width 7-Column Grid) -->
+  <div class="hand-section">
+    <div class="section-header">
+      <span class="section-title">手札 / Hand (<span id="handCount">7</span>枚)</span>
+      <div class="stat-group">
+        <button onclick="openTopModal(5)">食糧補充(5枚)</button>
+        <button onclick="openTopModal(7)">抽象抽出(7枚)</button>
+        <button onclick="openTopModal(1)">トップ1枚</button>
+      </div>
+    </div>
+    <div id="handGrid" class="hand-grid"></div>
+  </div>
+
+  <!-- Modal: Top Deck Inspection -->
+  <div id="topModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <b>ライブラリートップ確認（上から <span id="topNLabel">5</span> 枚）</b>
+        <div class="stat-group">
+          <button onclick="adjustTopN(-1)">-1枚</button>
+          <button onclick="adjustTopN(1)">+1枚</button>
+          <button class="btn-rose" onclick="closeTopModal()">閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="setTopN(5)">5枚 (食糧補充)</button>
+          <button class="btn-primary" onclick="setTopN(7)">7枚 (抽象からの抽出)</button>
+          <button class="btn-primary" onclick="setTopN(1)">1枚 (奇跡/確認)</button>
+          <button class="btn-amber" onclick="putRemainingTopToBottomRandom()">残りを無作為の順番でボトムへ</button>
+        </div>
+        <div id="topList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Library Search -->
+  <div id="searchModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <b>山札サーチ（選択後に自動シャッフル）</b>
+        <button class="btn-rose" onclick="closeModal('searchModal')">閉じる</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:4px; flex-wrap:wrap;">
+          <button onclick="filterSearch('ALL')">すべて</button>
+          <button class="btn-amber" onclick="filterSearch('FETCH')">フェッチ対象(平地/島/聖域)</button>
+          <button onclick="filterSearch('LAND')">土地のみ</button>
+        </div>
+        <div id="searchList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Graveyard / Exile -->
+  <div id="zoneModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <b id="zoneModalTitle">墓地</b>
+        <button class="btn-rose" onclick="closeModal('zoneModal')">閉じる</button>
+      </div>
+      <div class="modal-body" id="zoneList"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Sideboard -->
+  <div id="sbModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <b>サイドボード入れ替え（メイン: <span id="sbMainTotal">60</span>枚 / サイド: <span id="sbSideTotal">15</span>枚）</b>
+        <div class="stat-group">
+          <button class="btn-emerald" onclick="applySideboardAndRestart()">変更して新規ゲーム開始</button>
+          <button class="btn-rose" onclick="closeModal('sbModal')">閉じる</button>
+        </div>
+      </div>
+      <div class="modal-body" id="sbBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. MASTER DECK DEFINITION (60 Main + 15 Side)
+    // ==========================================
+    const CARD_DB = {
+      "Massacre Wurm": {
+        en: "Massacre Wurm", ja: "虐殺のワーム", cost: "{3}{B}{B}{B}", category: "creature",
+        text: "6/5 クリーチャー。戦場に出たとき、対戦相手がコントロールするクリーチャーはターン終了時まで-2/-2の修整を受ける。対戦相手がコントロールするクリーチャーが1体死亡するたび、そのプレイヤーは2点のライフを失う。"
+      },
+      "Ashen Rider": {
+        en: "Ashen Rider", ja: "灰燼の乗り手", cost: "{4}{W}{W}{B}{B}", category: "creature",
+        text: "5/5 飛行。戦場に出たとき、または死亡したとき、パーマネント1つを対象とし、それを追放する。"
+      },
+      "Elesh Norn, Grand Cenobite": {
+        en: "Elesh Norn, Grand Cenobite", ja: "大修道士、エリシュ・ノーン", cost: "{5}{W}{W}", category: "creature",
+        text: "4/7 警戒。あなたがコントロールする他のクリーチャーは+2/+2の修整を受ける。対戦相手がコントロールするクリーチャーは-2/-2の修整を受ける。"
+      },
+      "Serra's Emissary": {
+        en: "Serra's Emissary", ja: "セラの使者", cost: "{4}{W}{W}{W}", category: "creature",
+        text: "7/7 飛行。戦場に出るに際し、カード・タイプ1つを選ぶ。あなたとあなたがコントロールするクリーチャーは、選ばれたカード・タイプに対するプロテクションを持つ。"
+      },
+      "Archon of Cruelty": {
+        en: "Archon of Cruelty", ja: "残虐の執政官", cost: "{6}{B}{B}", category: "creature",
+        text: "6/6 飛行。戦場に出たとき、または攻撃するたび、対戦相手1人を対象とする。そのプレイヤーはクリーチャーかプレインズウォーカー1体を生け贄に捧げ、カードを1枚捨て、3点のライフを失う。あなたは3点のライフを得て、カードを1枚引く。"
+      },
+      "Griselbrand": {
+        en: "Griselbrand", ja: "グリセルブランド", cost: "{4}{B}{B}{B}{B}", category: "creature",
+        text: "7/7 飛行、絆魂。7点のライフを支払う：カードを7枚引く。"
+      },
+      "Blightsteel Colossus": {
+        en: "Blightsteel Colossus", ja: "荒廃鋼の巨像", cost: "{12}", category: "creature",
+        text: "11/11 トランプル、感染、破壊不能。いずれかの領域から墓地に置かれる場合、代わりに公開してオーナーのライブラリーに混ぜる。"
+      },
+      "Hullbreacher": {
+        en: "Hullbreacher", ja: "船殻破り", cost: "{2}{U}", category: "creature",
+        text: "3/2 瞬速。対戦相手がドロー・ステップ以外でカードを1枚引くなら、代わりにそのプレイヤーは宝物・トークンを1つ生成するのをあなたが行う。"
+      },
+      "Show and Tell": {
+        en: "Show and Tell", ja: "実物提示教育", cost: "{2}{U}", category: "spell",
+        text: "ソーサリー。各プレイヤーは自分の手札からアーティファクト・クリーチャー・エンチャント・土地カード1枚を戦場に出してもよい。"
+      },
+      "Stock Up": {
+        en: "Stock Up", ja: "食糧補充", cost: "{2}{U}", category: "spell",
+        text: "ソーサリー。あなたのライブラリーの一番上から5枚のカードを見る。そのうち2枚を手札に加え、残りを無作為の順番でライブラリーの一番下に置く。"
+      },
+      "Drawn from Dreams": {
+        en: "Drawn from Dreams", ja: "抽象からの抽出", cost: "{2}{U}{U}", category: "spell",
+        text: "ソーサリー。あなたのライブラリーの一番上から7枚のカードを見る。そのうち2枚を手札に加え、残りを無作為の順番でライブラリーの一番下に置く。"
+      },
+      "Terminus": {
+        en: "Terminus", ja: "終末", cost: "{4}{W}{W}", category: "spell",
+        text: "ソーサリー。すべてのクリーチャーをオーナーのライブラリーの一番下に置く。奇跡 {W}（このターン最初に引いたカードがこれである場合、公開して {W} で唱えてよい）"
+      },
+      "Omniscience": {
+        en: "Omniscience", ja: "全知", cost: "{7}{U}{U}{U}", category: "perm",
+        text: "エンチャント。あなたは自分の手札から呪文を、そのマナ・コストを支払うことなく唱えてもよい。"
+      },
+      "Chalice of the Void": {
+        en: "Chalice of the Void", ja: "虚空の杯", cost: "{X}{X}", category: "perm",
+        defaultCounters: 1,
+        text: "アーティファクト。X個の蓄積カウンターが置かれた状態で戦場に出る。蓄積カウンターの個数に等しいマナ総量を持つ呪文が唱えられるたび、それを打ち消す。"
+      },
+      "Lotus Petal": {
+        en: "Lotus Petal", ja: "水蓮の花びら", cost: "{0}", category: "perm",
+        text: "アーティファクト。{T}, 水蓮の花びらを生け贄に捧げる：好きな色1色のマナ1点を加える。"
+      },
+      "Teferi, Time Raveler": {
+        en: "Teferi, Time Raveler", ja: "時を解す者、テフェリー", cost: "{1}{W}{U}", category: "perm",
+        defaultCounters: 4,
+        text: "PW(初期忠誠度4)。対戦相手はソーサリーを唱えられるときにしか呪文を唱えられない。[+1]次のあなたのターンまでソーサリーを瞬速を持つかのように唱えられる。[-3]最大1つのアーティファクト・クリーチャー・エンチャントをオーナーの手札に戻し、1枚引く。"
+      },
+      "Ancient Tomb": {
+        en: "Ancient Tomb", ja: "古えの墳墓", cost: "Land", category: "land",
+        text: "土地。{T}：{C}{C}を加える。古えの墳墓はあなたに2点のダメージを与える。"
+      },
+      "City of Traitors": {
+        en: "City of Traitors", ja: "裏切り者の都", cost: "Land", category: "land",
+        text: "土地。あなたが他の土地をプレイしたとき、裏切り者の都を生け贄に捧げる。{T}：{C}{C}を加える。"
+      },
+      "Flooded Strand": {
+        en: "Flooded Strand", ja: "溢れかえる岸辺", cost: "Land", category: "land",
+        text: "土地。{T}, 1点のライフを支払う, 生け贄：ライブラリーから平地か島カード1枚を探し、戦場に出す。その後ライブラリーを切り直す。"
+      },
+      "Karakas": {
+        en: "Karakas", ja: "カラカス", cost: "Land", category: "land",
+        text: "伝説の土地。{T}：{W}を加える。{T}：伝説のクリーチャー1体を対象とし、それをオーナーの手札に戻す。"
+      },
+      "Island": {
+        en: "Island", ja: "島", cost: "Basic Land", category: "land", isIsland: true,
+        text: "基本土地 — 島。{T}：{U}を加える。"
+      },
+      "Mystic Sanctuary": {
+        en: "Mystic Sanctuary", ja: "神秘の聖域", cost: "Land", category: "land", isIsland: true,
+        text: "土地 — 島。他に島を3つ以上コントロールしていない限りタップ状態で戦場に出る。アンタップ状態で戦場に出たとき、墓地のインスタントかソーサリー1枚をライブラリーの一番上に置いてもよい。"
+      },
+      "Plains": {
+        en: "Plains", ja: "平地", cost: "Basic Land", category: "land",
+        text: "基本土地 — 平地。{T}：{W}を加える。"
+      },
+      // Sideboard Cards
+      "Prismatic Ending": {
+        en: "Prismatic Ending", ja: "虹色の終焉", cost: "{X}{W}", category: "spell",
+        text: "ソーサリー。収斂 — これを唱えるために支払ったマナの色1色につき1以下のマナ総量を持つ、土地でないパーマネント1つを追放する。"
+      },
+      "Containment Priest": {
+        en: "Containment Priest", ja: "封じ込める僧侶", cost: "{1}{W}", category: "creature",
+        text: "2/2 瞬速。トークンでないクリーチャー1体が戦場に出るなら、それが唱えられたのでない場合、代わりにそれを追放する。"
+      },
+      "Rest in Peace": {
+        en: "Rest in Peace", ja: "安らかなる眠り", cost: "{1}{W}", category: "perm",
+        text: "エンチャント。戦場に出たとき、すべての墓地を追放する。カードやトークンがどこからか墓地に置かれるなら、代わりにそれを追放する。"
+      },
+      "Strict Proctor": {
+        en: "Strict Proctor", ja: "厳しい試験官", cost: "{1}{W}", category: "creature",
+        text: "1/3 飛行、護法{2}。パーマネント1つが戦場に出ることで誘発する能力が誘発するたび、そのコントローラーが{2}を支払わない限り、それを打ち消す。"
+      },
+      "Eidolon of Rhetoric": {
+        en: "Eidolon of Rhetoric", ja: "弁論の幻霊", cost: "{2}{W}", category: "creature",
+        text: "1/4 エンチャント・クリーチャー。各プレイヤーは、各ターンに1つしか呪文を唱えられない。"
+      }
+    };
+
+    const INITIAL_MAIN_LIST = [
+      ["Massacre Wurm", 2],
+      ["Ashen Rider", 1],
+      ["Elesh Norn, Grand Cenobite", 1],
+      ["Serra's Emissary", 1],
+      ["Archon of Cruelty", 1],
+      ["Griselbrand", 2],
+      ["Blightsteel Colossus", 1],
+      ["Hullbreacher", 1],
+      ["Show and Tell", 4],
+      ["Stock Up", 4],
+      ["Drawn from Dreams", 2],
+      ["Terminus", 3],
+      ["Omniscience", 4],
+      ["Chalice of the Void", 4],
+      ["Lotus Petal", 4],
+      ["Teferi, Time Raveler", 2],
+      ["Ancient Tomb", 4],
+      ["City of Traitors", 4],
+      ["Flooded Strand", 4],
+      ["Karakas", 3],
+      ["Island", 5],
+      ["Mystic Sanctuary", 1],
+      ["Plains", 2]
+    ];
+
+    const INITIAL_SIDE_LIST = [
+      ["Prismatic Ending", 3],
+      ["Containment Priest", 3],
+      ["Rest in Peace", 3],
+      ["Strict Proctor", 3],
+      ["Eidolon of Rhetoric", 3]
+    ];
+
+    // ==========================================
+    // 2. GAME STATE
+    // ==========================================
+    let mainDeckConfig = JSON.parse(JSON.stringify(INITIAL_MAIN_LIST));
+    let sideDeckConfig = JSON.parse(JSON.stringify(INITIAL_SIDE_LIST));
+
+    let state = {
+      life: 20,
+      turn: 1,
+      mana: { W: 0, U: 0, C: 0 },
+      library: [],
+      hand: [],
+      battlefield: [],
+      graveyard: [],
+      exile: [],
+      selectedHandId: null,
+      mulliganCount: 0,
+      mulliganActive: false,
+      mulliganSelectedIds: [],
+      topRevealCount: 5,
+      searchFilter: "ALL",
+      activeZoneModal: null,
+      nextUid: 1
+    };
+
+    function createCardInstance(key, isToken = false) {
+      const def = isToken
+        ? { en: "Treasure", ja: "宝物トークン", cost: "Token", category: "token", text: "{T}, 宝物を生け贄に捧げる：好きな色1色のマナ1点を加える。" }
+        : CARD_DB[key];
+      return {
+        uid: state.nextUid++,
+        key: key,
+        en: def.en,
+        ja: def.ja,
+        cost: def.cost,
+        category: def.category,
+        text: def.text,
+        isIsland: !!def.isIsland,
+        isToken: isToken,
+        tapped: false,
+        counters: def.defaultCounters || 0
+      };
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildDeckFromConfig() {
+      const cards = [];
+      for (const [key, count] of mainDeckConfig) {
+        for (let i = 0; i < count; i++) {
+          cards.push(createCardInstance(key, false));
+        }
+      }
+      return shuffleArray(cards);
+    }
+
+    function initGame(preserveMulligan = false) {
+      state.life = 20;
+      state.turn = 1;
+      state.mana = { W: 0, U: 0, C: 0 };
+      state.battlefield = [];
+      state.graveyard = [];
+      state.exile = [];
+      state.selectedHandId = null;
+      if (!preserveMulligan) {
+        state.mulliganCount = 0;
+        state.mulliganActive = false;
+      }
+      state.mulliganSelectedIds = [];
+      state.library = buildDeckFromConfig();
+      state.hand = [];
+      hideMiracleToast();
+      drawCards(7, true);
+      render();
+    }
+
+    function resetGame() {
+      initGame(false);
+    }
+
+    // ==========================================
+    // 3. CORE ACTIONS
+    // ==========================================
+    function changeLife(delta) {
+      state.life += delta;
+      render();
+    }
+
+    function griselbrandDraw() {
+      state.life -= 7;
+      drawCards(7, true);
+      render();
+    }
+
+    function addMana(color, delta) {
+      state.mana[color] = Math.max(0, state.mana[color] + delta);
+      render();
+    }
+
+    function resetMana() {
+      state.mana = { W: 0, U: 0, C: 0 };
+      render();
+    }
+
+    function drawCards(n, silent = false) {
+      let lastDrawn = null;
+      for (let i = 0; i < n; i++) {
+        if (state.library.length === 0) break;
+        const card = state.library.shift();
+        state.hand.push(card);
+        lastDrawn = card;
+      }
+      if (!silent && lastDrawn) {
+        if (lastDrawn.key === "Terminus") {
+          showMiracleToast(`✨ 奇跡チャンス！《${lastDrawn.ja} / Terminus》を引きました（{W}で即唱可能）`);
+        } else {
+          showMiracleToast(`ドロー：《${lastDrawn.ja}》`);
+        }
+      }
+      render();
+    }
+
+    function nextTurn() {
+      state.turn += 1;
+      state.mana = { W: 0, U: 0, C: 0 };
+      state.battlefield.forEach(c => c.tapped = false);
+      drawCards(1, false);
+    }
+
+    function untapAll() {
+      state.battlefield.forEach(c => c.tapped = false);
+      render();
+    }
+
+    function shuffleLibrary() {
+      shuffleArray(state.library);
+      showMiracleToast("ライブラリーをシャッフルしました。");
+      render();
+    }
+
+    function createTreasure() {
+      state.battlefield.push(createCardInstance("Treasure", true));
+      render();
+    }
+
+    // ==========================================
+    // 4. HAND & BATTLEFIELD MOVEMENTS
+    // ==========================================
+    function inspectCard(card) {
+      state.selectedHandId = card.uid;
+      const el = document.getElementById("inspectorText");
+      el.innerHTML = `<span class="inspector-title">${card.ja} (${card.en}) [${card.cost}]</span>${card.text}`;
+      renderHandOnlyHighlight();
+    }
+
+    function renderHandOnlyHighlight() {
+      document.querySelectorAll(".hand-card").forEach(el => {
+        const uid = Number(el.dataset.uid);
+        el.classList.toggle("selected", uid === state.selectedHandId);
+      });
+    }
+
+    function toggleHandMulliganSelect(uid) {
+      const idx = state.mulliganSelectedIds.indexOf(uid);
+      if (idx >= 0) {
+        state.mulliganSelectedIds.splice(idx, 1);
+      } else {
+        if (state.mulliganSelectedIds.length < state.mulliganCount) {
+          state.mulliganSelectedIds.push(uid);
+        }
+      }
+      render();
+    }
+
+    function moveHandToBattlefield(uid) {
+      const idx = state.hand.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const [card] = state.hand.splice(idx, 1);
+      card.tapped = false;
+      if (card.key === "Mystic Sanctuary") {
+        const otherIslands = state.battlefield.filter(c => c.isIsland).length;
+        if (otherIslands < 3) {
+          card.tapped = true;
+          showMiracleToast("《神秘の聖域》は他に島が3つ未満のためタップ状態で戦場に出ました。");
+        }
+      }
+      state.battlefield.push(card);
+      inspectCard(card);
+      render();
+    }
+
+    function moveHandToGraveyard(uid) {
+      const idx = state.hand.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const [card] = state.hand.splice(idx, 1);
+      state.graveyard.push(card);
+      inspectCard(card);
+      render();
+      if (card.key === "Stock Up") {
+        openTopModal(5);
+      } else if (card.key === "Drawn from Dreams") {
+        openTopModal(7);
+      }
+    }
+
+    function moveHandToExile(uid) {
+      const idx = state.hand.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const [card] = state.hand.splice(idx, 1);
+      state.exile.push(card);
+      inspectCard(card);
+      render();
+    }
+
+    function moveHandToBottom(uid) {
+      const idx = state.hand.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const [card] = state.hand.splice(idx, 1);
+      state.library.push(card);
+      render();
+    }
+
+    function toggleTap(uid) {
+      const card = state.battlefield.find(c => c.uid === uid);
+      if (!card) return;
+      card.tapped = !card.tapped;
+      inspectCard(card);
+      render();
+    }
+
+    function adjustCounter(uid, delta, event) {
+      event.stopPropagation();
+      const card = state.battlefield.find(c => c.uid === uid);
+      if (!card) return;
+      card.counters = Math.max(0, card.counters + delta);
+      render();
+    }
+
+    function bounceFromBattlefield(uid, event) {
+      event.stopPropagation();
+      const idx = state.battlefield.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const [card] = state.battlefield.splice(idx, 1);
+      card.tapped = false;
+      if (!card.isToken) {
+        state.hand.push(card);
+      }
+      render();
+    }
+
+    function destroyFromBattlefield(uid, targetZone, event) {
+      event.stopPropagation();
+      const idx = state.battlefield.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const [card] = state.battlefield.splice(idx, 1);
+      card.tapped = false;
+      if (!card.isToken) {
+        if (targetZone === "graveyard") state.graveyard.push(card);
+        else if (targetZone === "exile") state.exile.push(card);
+      }
+      render();
+    }
+
+    // ==========================================
+    // 5. LONDON MULLIGAN
+    // ==========================================
+    function startMulligan() {
+      state.mulliganCount += 1;
+      state.mulliganActive = true;
+      initGame(true);
+    }
+
+    function confirmMulliganBottom() {
+      if (state.mulliganSelectedIds.length !== state.mulliganCount) {
+        alert(`ボトムへ戻すカードをちょうど ${state.mulliganCount} 枚選択してください。`);
+        return;
+      }
+      for (const uid of state.mulliganSelectedIds) {
+        const idx = state.hand.findIndex(c => c.uid === uid);
+        if (idx !== -1) {
+          const [card] = state.hand.splice(idx, 1);
+          state.library.push(card);
+        }
+      }
+      state.mulliganSelectedIds = [];
+      state.mulliganActive = false;
+      render();
+    }
+
+    // ==========================================
+    // 6. TOP DECK MODAL (Stock Up / Drawn from Dreams / Terminus)
+    // ==========================================
+    function openTopModal(n) {
+      state.topRevealCount = Math.min(n, state.library.length);
+      document.getElementById("topModal").classList.add("open");
+      renderTopModal();
+    }
+
+    function closeTopModal() {
+      document.getElementById("topModal").classList.remove("open");
+      render();
+    }
+
+    function setTopN(n) {
+      state.topRevealCount = Math.min(n, state.library.length);
+      renderTopModal();
+    }
+
+    function adjustTopN(delta) {
+      state.topRevealCount = Math.max(0, Math.min(state.library.length, state.topRevealCount + delta));
+      renderTopModal();
+    }
+
+    function moveTopCardTo(index, dest) {
+      if (index < 0 || index >= state.topRevealCount) return;
+      const [card] = state.library.splice(index, 1);
+      state.topRevealCount = Math.max(0, state.topRevealCount - 1);
+      if (dest === "hand") state.hand.push(card);
+      else if (dest === "battlefield") state.battlefield.push(card);
+      else if (dest === "graveyard") state.graveyard.push(card);
+      else if (dest === "bottom") state.library.push(card);
+      renderTopModal();
+      render();
+    }
+
+    function putRemainingTopToBottomRandom() {
+      if (state.topRevealCount <= 0) {
+        closeTopModal();
+        return;
+      }
+      const revealed = state.library.splice(0, state.topRevealCount);
+      shuffleArray(revealed);
+      state.library.push(...revealed);
+      state.topRevealCount = 0;
+      closeTopModal();
+    }
+
+    function renderTopModal() {
+      document.getElementById("topNLabel").textContent = state.topRevealCount;
+      const listEl = document.getElementById("topList");
+      if (state.topRevealCount === 0) {
+        listEl.innerHTML = `<div style="color:#94a3b8; text-align:center; padding:12px;">公開中のカードはありません。</div>`;
+        return;
+      }
+      let html = "";
+      for (let i = 0; i < state.topRevealCount; i++) {
+        const c = state.library[i];
+        html += `
+          <div class="list-row">
+            <div>
+              <div><b>#${i + 1} ${c.ja}</b> <span style="color:#94a3b8; font-size:11px;">(${c.en})</span></div>
+              <div style="font-size:10.5px; color:#cbd5e1;">${c.cost}</div>
+            </div>
+            <div class="list-row-actions">
+              <button class="btn-emerald" onclick="moveTopCardTo(${i}, 'hand')">手札へ</button>
+              <button class="btn-primary" onclick="moveTopCardTo(${i}, 'battlefield')">戦場へ</button>
+              <button onclick="moveTopCardTo(${i}, 'graveyard')">墓地へ</button>
+              <button class="btn-amber" onclick="moveTopCardTo(${i}, 'bottom')">ボトムへ</button>
+            </div>
+          </div>
+        `;
+      }
+      listEl.innerHTML = html;
+    }
+
+    // ==========================================
+    // 7. LIBRARY SEARCH MODAL (Fetchlands)
+    // ==========================================
+    function openSearchModal() {
+      state.searchFilter = "ALL";
+      document.getElementById("searchModal").classList.add("open");
+      renderSearchModal();
+    }
+
+    function filterSearch(type) {
+      state.searchFilter = type;
+      renderSearchModal();
+    }
+
+    function fetchFromLibrary(uid, dest) {
+      const idx = state.library.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const [card] = state.library.splice(idx, 1);
+      if (dest === "battlefield") {
+        card.tapped = false;
+        if (card.key === "Mystic Sanctuary") {
+          const otherIslands = state.battlefield.filter(c => c.isIsland).length;
+          if (otherIslands < 3) card.tapped = true;
+        }
+        state.battlefield.push(card);
+      } else if (dest === "hand") {
+        state.hand.push(card);
+      } else if (dest === "top") {
+        shuffleArray(state.library);
+        state.library.unshift(card);
+        closeModal("searchModal");
+        render();
+        return;
+      }
+      shuffleArray(state.library);
+      closeModal("searchModal");
+      render();
+    }
+
+    function renderSearchModal() {
+      const listEl = document.getElementById("searchList");
+      const filtered = state.library.filter(c => {
+        if (state.searchFilter === "FETCH") {
+          return c.key === "Plains" || c.key === "Island" || c.key === "Mystic Sanctuary";
+        }
+        if (state.searchFilter === "LAND") {
+          return c.category === "land";
+        }
+        return true;
+      });
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="color:#94a3b8; text-align:center; padding:12px;">該当カードが山札にありません。</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(c => `
+        <div class="list-row">
+          <div><b>${c.ja}</b> <span style="color:#94a3b8; font-size:11px;">(${c.en})</span></div>
+          <div class="list-row-actions">
+            <button class="btn-primary" onclick="fetchFromLibrary(${c.uid}, 'battlefield')">戦場へ</button>
+            <button class="btn-emerald" onclick="fetchFromLibrary(${c.uid}, 'hand')">手札へ</button>
+            <button class="btn-amber" onclick="fetchFromLibrary(${c.uid}, 'top')">トップへ</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ==========================================
+    // 8. GRAVEYARD & EXILE MODAL
+    // ==========================================
+    function openZoneModal(zoneName) {
+      state.activeZoneModal = zoneName;
+      document.getElementById("zoneModalTitle").textContent = zoneName === "graveyard" ? `墓地 (${state.graveyard.length}枚)` : `追放領域 (${state.exile.length}枚)`;
+      document.getElementById("zoneModal").classList.add("open");
+      renderZoneModal();
+    }
+
+    function moveZoneCard(uid, dest) {
+      const arr = state.activeZoneModal === "graveyard" ? state.graveyard : state.exile;
+      const idx = arr.findIndex(c => c.uid === uid);
+      if (idx === -1) return;
+      const [card] = arr.splice(idx, 1);
+      if (dest === "hand") state.hand.push(card);
+      else if (dest === "battlefield") state.battlefield.push(card);
+      else if (dest === "top") state.library.unshift(card);
+      renderZoneModal();
+      render();
+    }
+
+    function renderZoneModal() {
+      const arr = state.activeZoneModal === "graveyard" ? state.graveyard : state.exile;
+      const listEl = document.getElementById("zoneList");
+      if (arr.length === 0) {
+        listEl.innerHTML = `<div style="color:#94a3b8; text-align:center; padding:12px;">カードはありません。</div>`;
+        return;
+      }
+      listEl.innerHTML = arr.map(c => `
+        <div class="list-row">
+          <div><b>${c.ja}</b> <span style="color:#94a3b8; font-size:11px;">(${c.en})</span></div>
+          <div class="list-row-actions">
+            <button class="btn-emerald" onclick="moveZoneCard(${c.uid}, 'hand')">手札へ</button>
+            <button class="btn-primary" onclick="moveZoneCard(${c.uid}, 'battlefield')">戦場へ</button>
+            <button class="btn-amber" onclick="moveZoneCard(${c.uid}, 'top')">山札トップへ</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ==========================================
+    // 9. SIDEBOARD MODAL
+    // ==========================================
+    function openSideboardModal() {
+      document.getElementById("sbModal").classList.add("open");
+      renderSideboardModal();
+    }
+
+    function swapCardConfig(key, toSideboard) {
+      if (toSideboard) {
+        const mIdx = mainDeckConfig.findIndex(item => item[0] === key && item[1] > 0);
+        if (mIdx === -1) return;
+        mainDeckConfig[mIdx][1] -= 1;
+        if (mainDeckConfig[mIdx][1] === 0) mainDeckConfig.splice(mIdx, 1);
+
+        const sIdx = sideDeckConfig.findIndex(item => item[0] === key);
+        if (sIdx >= 0) sideDeckConfig[sIdx][1] += 1;
+        else sideDeckConfig.push([key, 1]);
+      } else {
+        const sIdx = sideDeckConfig.findIndex(item => item[0] === key && item[1] > 0);
+        if (sIdx === -1) return;
+        sideDeckConfig[sIdx][1] -= 1;
+        if (sideDeckConfig[sIdx][1] === 0) sideDeckConfig.splice(sIdx, 1);
+
+        const mIdx = mainDeckConfig.findIndex(item => item[0] === key);
+        if (mIdx >= 0) mainDeckConfig[mIdx][1] += 1;
+        else mainDeckConfig.push([key, 1]);
+      }
+      renderSideboardModal();
+    }
+
+    function applySideboardAndRestart() {
+      closeModal("sbModal");
+      initGame(false);
+    }
+
+    function renderSideboardModal() {
+      const mTotal = mainDeckConfig.reduce((acc, x) => acc + x[1], 0);
+      const sTotal = sideDeckConfig.reduce((acc, x) => acc + x[1], 0);
+      document.getElementById("sbMainTotal").textContent = mTotal;
+      document.getElementById("sbSideTotal").textContent = sTotal;
+
+      let html = `<div style="font-weight:700; color:#38bdf8;">▼ メインボード (${mTotal}枚)</div>`;
+      for (const [key, cnt] of mainDeckConfig) {
+        const def = CARD_DB[key];
+        html += `
+          <div class="list-row">
+            <div><b>${cnt}x</b> ${def.ja} <span style="color:#94a3b8; font-size:11px;">(${def.en})</span></div>
+            <button class="btn-amber" onclick="swapCardConfig('${key.replace(/'/g, "\\'")}', true)">サイドへ →</button>
+          </div>
+        `;
+      }
+      html += `<div style="font-weight:700; color:#fbbf24; margin-top:8px;">▼ サイドボード (${sTotal}枚)</div>`;
+      for (const [key, cnt] of sideDeckConfig) {
+        const def = CARD_DB[key];
+        html += `
+          <div class="list-row">
+            <div><b>${cnt}x</b> ${def.ja} <span style="color:#94a3b8; font-size:11px;">(${def.en})</span></div>
+            <button class="btn-emerald" onclick="swapCardConfig('${key.replace(/'/g, "\\'")}', false)">← メインへ</button>
+          </div>
+        `;
+      }
+      document.getElementById("sbBody").innerHTML = html;
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function showMiracleToast(msg) {
+      const el = document.getElementById("miracleToast");
+      document.getElementById("miracleMsg").textContent = msg;
+      el.classList.add("active");
+    }
+
+    function hideMiracleToast() {
+      document.getElementById("miracleToast").classList.remove("active");
+    }
+
+    // ==========================================
+    // 10. MAIN RENDER LOOP
+    // ==========================================
+    function render() {
+      // Top Stats
+      const lifeEl = document.getElementById("lifeVal");
+      lifeEl.textContent = state.life;
+      lifeEl.classList.toggle("low", state.life <= 7);
+
+      document.getElementById("turnVal").textContent = state.turn;
+      document.getElementById("mullCount").textContent = state.mulliganCount;
+      document.getElementById("libCount").textContent = state.library.length;
+      document.getElementById("gyCount").textContent = state.graveyard.length;
+      document.getElementById("exCount").textContent = state.exile.length;
+      document.getElementById("handCount").textContent = state.hand.length;
+      document.getElementById("bfCount").textContent = state.battlefield.length;
+
+      const sideTotal = sideDeckConfig.reduce((a, b) => a + b[1], 0);
+      document.getElementById("sbCount").textContent = sideTotal;
+
+      const nonTokenBf = state.battlefield.filter(c => !c.isToken).length;
+      const totalCards = state.hand.length + nonTokenBf + state.graveyard.length + state.exile.length + state.library.length;
+      document.getElementById("auditBadge").textContent = `総計:${totalCards}枚`;
+
+      // Mana
+      document.getElementById("manaW").textContent = state.mana.W;
+      document.getElementById("manaU").textContent = state.mana.U;
+      document.getElementById("manaC").textContent = state.mana.C;
+
+      // Mulligan Banner
+      const mullBanner = document.getElementById("mulliganBanner");
+      mullBanner.classList.toggle("active", state.mulliganActive && state.mulliganCount > 0);
+      document.getElementById("mullNeed").textContent = state.mulliganCount;
+      document.getElementById("mullSelected").textContent = state.mulliganSelectedIds.length;
+
+      // Battlefield Render
+      const bfGrid = document.getElementById("bfGrid");
+      if (state.battlefield.length === 0) {
+        bfGrid.innerHTML = `<div class="bf-empty">戦場にカードはありません。手札の「戦」ボタンで場に出せます。</div>`;
+      } else {
+        bfGrid.innerHTML = state.battlefield.map(c => {
+          const typeClass = `type-${c.category}`;
+          const tappedClass = c.tapped ? "tapped" : "";
+          const showCounters = c.key === "Chalice of the Void" || c.key === "Teferi, Time Raveler" || c.counters > 0;
+          return `
+            <div class="bf-card ${typeClass} ${tappedClass}" onclick="toggleTap(${c.uid})">
+              <div>
+                <div class="bf-card-name">${c.ja}</div>
+                <div class="bf-card-sub">${c.en} ${c.tapped ? "[タップ]" : ""}</div>
+              </div>
+              ${showCounters ? `
+                <div class="counter-pill" onclick="event.stopPropagation()">
+                  <span>個数: ${c.counters}</span>
+                  <div>
+                    <button onclick="adjustCounter(${c.uid}, -1, event)">-</button>
+                    <button onclick="adjustCounter(${c.uid}, 1, event)">+</button>
+                  </div>
+                </div>
+              ` : ""}
+              <div class="bf-controls">
+                <button onclick="bounceFromBattlefield(${c.uid}, event)" title="手札へ戻す">手</button>
+                <button onclick="destroyFromBattlefield(${c.uid}, 'graveyard', event)" title="墓地へ送る">墓</button>
+                <button onclick="destroyFromBattlefield(${c.uid}, 'exile', event)" title="追放する">追</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Hand Render (7-column grid)
+      const handGrid = document.getElementById("handGrid");
+      handGrid.innerHTML = state.hand.map(c => {
+        const typeClass = `type-${c.category}`;
+        const selClass = c.uid === state.selectedHandId ? "selected" : "";
+        const mullClass = state.mulliganSelectedIds.includes(c.uid) ? "mull-marked" : "";
+        const clickHandler = state.mulliganActive
+          ? `toggleHandMulliganSelect(${c.uid})`
+          : `inspectCard(state.hand.find(x => x.uid === ${c.uid}))`;
+        return `
+          <div class="hand-card ${typeClass} ${selClass} ${mullClass}" data-uid="${c.uid}" onclick="${clickHandler}">
+            <div>
+              <div class="hand-cost">${c.cost}</div>
+              <div class="hand-name-ja">${c.ja}</div>
+              <div class="hand-name-en">${c.en}</div>
+            </div>
+            <div class="hand-btns" onclick="event.stopPropagation()">
+              <button class="btn-primary" onclick="moveHandToBattlefield(${c.uid})">戦</button>
+              <button class="btn-emerald" onclick="moveHandToGraveyard(${c.uid})">墓</button>
+              <button class="btn-purple" onclick="moveHandToExile(${c.uid})">追</button>
+              <button class="btn-amber" onclick="moveHandToBottom(${c.uid})">底</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Boot
+    initGame(false);
+  </script>
+</body>
+</html>
