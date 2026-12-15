@@ -569,7 +569,7 @@
       <span class="section-title">手札 / Hand (<span id="handCount">7</span>枚)</span>
       <div class="stat-group">
         <button onclick="openTopModal(5)">食糧補充(5枚)</button>
-        <button onclick="openTopModal(7)">抽象抽出(7枚)</button>
+        <button onclick="openTopModal(4)">4枚濾過</button>
         <button onclick="openTopModal(1)">トップ1枚</button>
       </div>
     </div>
@@ -590,7 +590,7 @@
       <div class="modal-body">
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn-primary" onclick="setTopN(5)">5枚 (食糧補充)</button>
-          <button class="btn-primary" onclick="setTopN(7)">7枚 (抽象からの抽出)</button>
+          <button class="btn-primary" onclick="setTopN(4)">4枚 (至高の意志 / 4枚濾過)</button>
           <button class="btn-primary" onclick="setTopN(1)">1枚 (奇跡/確認)</button>
           <button class="btn-amber" onclick="putRemainingTopToBottomRandom()">残りを無作為の順番でボトムへ</button>
         </div>
@@ -610,7 +610,7 @@
         <div style="display:flex; gap:4px; flex-wrap:wrap;">
           <button onclick="filterSearch('ALL')">すべて</button>
           <button class="btn-amber" onclick="filterSearch('FETCH')">フェッチ対象(平地/島/聖域)</button>
-          <button onclick="filterSearch('LAND')">土地のみ</button>
+          <button class="btn-primary" onclick="filterSearch('LAND')">土地のみ</button>
         </div>
         <div id="searchList"></div>
       </div>
@@ -687,9 +687,9 @@
         en: "Stock Up", ja: "食糧補充", cost: "{2}{U}", category: "spell",
         text: "ソーサリー。あなたのライブラリーの一番上から5枚のカードを見る。そのうち2枚を手札に加え、残りを無作為の順番でライブラリーの一番下に置く。"
       },
-      "Drawn from Dreams": {
-        en: "Drawn from Dreams", ja: "抽象からの抽出", cost: "{2}{U}{U}", category: "spell",
-        text: "ソーサリー。あなたのライブラリーの一番上から7枚のカードを見る。そのうち2枚を手札に加え、残りを無作為の順番でライブラリーの一番下に置く。"
+      "Supreme Will": {
+        en: "Supreme Will", ja: "至高の意志", cost: "{2}{U}", category: "spell",
+        text: "インスタント。以下から1つを選ぶ。・呪文1つを対象とする。それのコントローラーが{3}を支払わない限り、それを打ち消す。・あなたのライブラリーの一番上から4枚のカードを見る。そのうち1枚を手札に加え、残りを無作為の順番でライブラリーの一番下に置く。"
       },
       "Terminus": {
         en: "Terminus", ja: "終末", cost: "{4}{W}{W}", category: "spell",
@@ -775,7 +775,7 @@
       ["Hullbreacher", 1],
       ["Show and Tell", 4],
       ["Stock Up", 4],
-      ["Drawn from Dreams", 2],
+      ["Supreme Will", 2],
       ["Terminus", 3],
       ["Omniscience", 4],
       ["Chalice of the Void", 4],
@@ -1004,8 +1004,8 @@
       render();
       if (card.key === "Stock Up") {
         openTopModal(5);
-      } else if (card.key === "Drawn from Dreams") {
-        openTopModal(7);
+      } else if (card.key === "Supreme Will") {
+        openTopModal(4);
       }
     }
 
@@ -1094,7 +1094,7 @@
     }
 
     // ==========================================
-    // 6. TOP DECK MODAL (Stock Up / Drawn from Dreams / Terminus)
+    // 6. TOP DECK MODAL (Stock Up / Supreme Will / Terminus)
     // ==========================================
     function openTopModal(n) {
       state.topRevealCount = Math.min(n, state.library.length);
