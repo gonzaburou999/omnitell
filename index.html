@@ -1,1458 +1,3269 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Omni-Tell Goldfish Simulator</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%23818cf8'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%23818cf8'/%3E%3C/svg%3E" />
-  <style>
-    :root {
-      --bg-main: #0b1120;
-      --bg-panel: #131c31;
-      --bg-card: #1e293b;
-      --bg-card-hover: #27354f;
-      --border-subtle: #334155;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent-blue: #38bdf8;
-      --accent-indigo: #818cf8;
-      --accent-emerald: #34d399;
-      --accent-amber: #fbbf24;
-      --accent-rose: #fb7185;
-      --accent-purple: #c084fc;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>虚空の盃入り青単オムニテル — Legacy 75 Lab</title>
+<style>
+  :root {
+    --bg: #080f1d;
+    --bg-elev: #0f192d;
+    --panel: #132038;
+    --panel-2: #192946;
+    --border: #24385c;
+    --border-strong: #345283;
+    --text: #e6eefc;
+    --text-dim: #9ab0d4;
+    --text-muted: #6c84ab;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.16);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.15);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.15);
+    --mana-u: #2563eb;
+    --mana-c: #64748b;
+    --mana-b: #4b5563;
+    --mana-multi: #d97706;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
 
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      font-size: 13px;
-      line-height: 1.35;
-      user-select: none;
-      overflow-x: hidden;
-    }
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
 
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: 1px solid var(--border-subtle);
-      background: #1e293b;
-      color: var(--text-main);
-      border-radius: 5px;
-      padding: 4px 7px;
-      font-size: 11px;
-      font-weight: 600;
-      transition: background 0.12s, transform 0.08s;
-    }
+  .app-shell {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 16px 48px;
+  }
 
-    button:active {
-      transform: scale(0.96);
-    }
+  /* Header */
+  .app-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #0d182e 0%, #152544 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, #1d4ed8, #38bdf8 60%, #a78bfa);
+    display: grid; place-items: center;
+    font-weight: 800; color: #fff; font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+  }
+  .brand-title { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+  .brand-sub { font-size: 12px; color: var(--text-dim); margin: 2px 0 0; }
+  .header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-    button.btn-primary {
-      background: #0284c7;
-      border-color: #38bdf8;
-      color: #fff;
-    }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .badge.blue { background: var(--accent-soft); border-color: rgba(56,189,248,.4); color: #7dd3fc; }
+  .badge.violet { background: var(--violet-soft); border-color: rgba(167,139,250,.45); color: #c4b5fd; }
+  .badge.amber { background: var(--amber-soft); border-color: rgba(245,158,11,.5); color: #fcd34d; }
+  .badge.emerald { background: var(--emerald-soft); border-color: rgba(16,185,129,.45); color: #6ee7b7; }
+  .badge.rose { background: var(--rose-soft); border-color: rgba(244,63,94,.45); color: #fda4af; }
 
-    button.btn-emerald {
-      background: #059669;
-      border-color: #34d399;
-      color: #fff;
-    }
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text-dim);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .tab-btn:hover { background: var(--panel); color: var(--text); border-color: var(--border-strong); }
+  .tab-btn.active {
+    background: linear-gradient(180deg, rgba(56,189,248,0.2), rgba(37,99,235,0.25));
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(56,189,248,0.25) inset;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
 
-    button.btn-amber {
-      background: #b45309;
-      border-color: #fbbf24;
-      color: #fff;
-    }
+  /* Panels & Buttons */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .panel-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 14px; font-weight: 700; margin: 0; color: var(--text);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .panel-sub { font-size: 12px; color: var(--text-dim); }
 
-    button.btn-rose {
-      background: #be123c;
-      border-color: #fb7185;
-      color: #fff;
-    }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12.5px;
+    transition: all 0.13s ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: #22375c; border-color: var(--accent); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .btn.primary:hover:not(:disabled) { background: #0369a1; }
+  .btn.violet { background: #6d28d9; border-color: #a78bfa; color: #fff; }
+  .btn.violet:hover:not(:disabled) { background: #5b21b6; }
+  .btn.emerald { background: #047857; border-color: #10b981; color: #fff; }
+  .btn.emerald:hover:not(:disabled) { background: #065f46; }
+  .btn.amber { background: #b45309; border-color: #f59e0b; color: #fff; }
+  .btn.amber:hover:not(:disabled) { background: #92400e; }
+  .btn.rose { background: #be123c; border-color: #fb7185; color: #fff; }
+  .btn.rose:hover:not(:disabled) { background: #9f1239; }
+  .btn.sm { padding: 4px 8px; font-size: 11.5px; }
+  .btn.xs { padding: 2px 6px; font-size: 11px; }
 
-    button.btn-purple {
-      background: #6d28d9;
-      border-color: #c084fc;
-      color: #fff;
-    }
+  .input, .select, .textarea {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 6px 9px;
+    color: var(--text);
+  }
+  .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
 
-    /* Top Status Bar */
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 6px 8px;
-      background: #0f172a;
-      border-bottom: 1px solid var(--border-subtle);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
+  /* Simulator layout */
+  .sim-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+  }
+  .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .toolbar-sep { width: 1px; height: 24px; background: var(--border); margin: 0 2px; }
 
-    .stat-group {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
+  .segmented {
+    display: inline-flex; border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); overflow: hidden;
+  }
+  .segmented button {
+    border: none; background: var(--bg-elev); color: var(--text-dim);
+    padding: 6px 11px; cursor: pointer; font-weight: 600; font-size: 12px;
+  }
+  .segmented button.active { background: #0284c7; color: #fff; }
 
-    .badge {
-      background: #1e293b;
-      border: 1px solid #334155;
-      padding: 3px 6px;
-      border-radius: 5px;
-      font-weight: 700;
-      font-size: 11px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
+  .sim-status-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .stat-pill {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .stat-pill .label { font-size: 11px; color: var(--text-dim); }
+  .stat-pill .value { font-size: 15px; font-weight: 700; font-family: var(--mono); }
+  .stat-pill.active-alert { border-color: var(--amber); background: rgba(245,158,11,0.1); }
+  .stat-pill.active-omni { border-color: var(--violet); background: rgba(167,139,250,0.12); }
 
-    .life-val {
-      color: var(--accent-emerald);
-      font-size: 14px;
-      min-width: 22px;
-      text-align: center;
-    }
+  .mana-controls { display: inline-flex; align-items: center; gap: 3px; }
+  .mana-dot {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px; padding: 0 5px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 700; font-family: var(--mono);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .mana-dot.u { background: #1d4ed8; color: #fff; }
+  .mana-dot.c { background: #475569; color: #fff; }
+  .mana-dot.b { background: #1f2937; color: #e5e7eb; }
 
-    .life-val.low {
-      color: var(--accent-rose);
-    }
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .sim-grid { grid-template-columns: 1fr; }
+    .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 
-    /* Card Detail Inspector Bar */
-    .inspector {
-      background: #111827;
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 5px 8px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+  .zone-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .zone-box.highlight-mull {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25) inset;
+  }
+  .zone-title {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+  .cards-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    min-height: 46px;
+  }
+  .empty-hint {
+    color: var(--text-muted); font-size: 12px; font-style: italic; padding: 8px 4px;
+  }
 
-    .inspector-text {
-      font-size: 11px;
-      color: #cbd5e1;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-    }
+  /* MTG Card Tiles */
+  .mtg-card {
+    width: 176px;
+    background: #101b30;
+    border: 1px solid var(--border-strong);
+    border-top: 4px solid var(--mana-u);
+    border-radius: 8px;
+    padding: 8px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+    transition: transform 0.12s ease, border-color 0.12s ease, opacity 0.15s;
+    position: relative;
+  }
+  .mtg-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .mtg-card.land { width: 158px; border-top-color: #38bdf8; }
+  .mtg-card.land.colorless { border-top-color: #94a3b8; }
+  .mtg-card.color-c { border-top-color: #94a3b8; }
+  .mtg-card.color-b { border-top-color: #7c3aed; }
+  .mtg-card.color-m { border-top-color: #eab308; }
+  .mtg-card.tapped {
+    opacity: 0.56;
+    transform: rotate(2.5deg);
+    background: #0b1424;
+  }
+  .mtg-card.selected {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.5);
+    background: rgba(245, 158, 11, 0.1);
+  }
+  .mtg-card.warn-chalice { border-color: rgba(245, 158, 11, 0.85); }
+  .mtg-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+  .mtg-name-jp { font-weight: 700; font-size: 12.5px; line-height: 1.2; color: #f1f5f9; }
+  .mtg-name-en { font-size: 10px; color: var(--text-muted); line-height: 1.2; margin-top: 1px; }
+  .mtg-cost {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    padding: 1px 5px; border-radius: 4px;
+    background: rgba(255,255,255,0.08); color: #dbeafe; white-space: nowrap;
+  }
+  .mtg-type { font-size: 10.5px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .mtg-note { font-size: 10.5px; color: var(--text-muted); line-height: 1.3; }
+  .mtg-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+  .mtg-actions .btn { flex: 1 1 auto; padding: 3px 5px; font-size: 10.5px; }
 
-    .inspector-title {
-      font-weight: 700;
-      color: var(--accent-blue);
-      margin-right: 6px;
-    }
+  .banner {
+    padding: 9px 12px; border-radius: var(--radius-sm);
+    font-size: 12.5px; margin-bottom: 10px;
+    border: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .banner.amber { background: var(--amber-soft); border-color: rgba(245,158,11,.5); color: #fde68a; }
+  .banner.violet { background: var(--violet-soft); border-color: rgba(167,139,250,.5); color: #ddd6fe; }
+  .banner.blue { background: var(--accent-soft); border-color: rgba(56,189,248,.45); color: #bae6fd; }
+  .banner.rose { background: var(--rose-soft); border-color: rgba(244,63,94,.45); color: #fecdd3; }
 
-    /* Mana Pool Helper */
-    .manabar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 4px 8px;
-      background: #0f172a;
-      border-bottom: 1px solid #1e293b;
-      flex-wrap: wrap;
-    }
+  /* Log & side column */
+  .log-box {
+    max-height: 360px; overflow-y: auto;
+    font-size: 12px; display: flex; flex-direction: column; gap: 5px;
+    padding-right: 4px;
+  }
+  .log-entry {
+    padding: 5px 8px; border-radius: 5px;
+    background: var(--bg-elev);
+    border-left: 3px solid var(--border-strong);
+    line-height: 1.35;
+  }
+  .log-entry.warn { border-left-color: var(--amber); background: rgba(245,158,11,0.08); }
+  .log-entry.omni { border-left-color: var(--violet); background: rgba(167,139,250,0.09); }
+  .log-entry.good { border-left-color: var(--emerald); background: rgba(16,185,129,0.08); }
+  .log-entry.danger { border-left-color: var(--rose); background: rgba(244,63,94,0.08); }
+  .log-turn { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); margin-right: 5px; }
 
-    .mana-pip {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      background: #1e293b;
-      padding: 2px 5px;
-      border-radius: 4px;
-      border: 1px solid #334155;
-    }
+  .mini-list { display: flex; flex-wrap: wrap; gap: 4px; max-height: 150px; overflow-y: auto; }
+  .mini-chip {
+    font-size: 11px; padding: 2px 7px; border-radius: 4px;
+    background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-dim);
+  }
 
-    .mana-pip button {
-      padding: 1px 5px;
-      font-size: 10px;
-    }
+  /* KPI & Charts */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+  .kpi-label { font-size: 11.5px; color: var(--text-dim); margin-bottom: 4px; }
+  .kpi-val { font-size: 24px; font-weight: 800; font-family: var(--mono); color: #fff; line-height: 1.15; }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .kpi-card.accent .kpi-val { color: #7dd3fc; }
+  .kpi-card.violet .kpi-val { color: #c4b5fd; }
+  .kpi-card.emerald .kpi-val { color: #6ee7b7; }
+  .kpi-card.amber .kpi-val { color: #fcd34d; }
 
-    /* Main Battlefield Area */
-    .main-area {
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 900px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
 
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+  .calc-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .field label { display: block; font-size: 11.5px; color: var(--text-dim); margin-bottom: 3px; font-weight: 600; }
+  .field .input, .field .select { width: 100%; }
 
-    .section-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+  }
+  th, td {
+    padding: 7px 8px; text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--bg-elev); color: var(--text-dim);
+    font-weight: 700; font-size: 11.5px; white-space: nowrap;
+  }
+  td.num, th.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  tr:hover td { background: rgba(56,189,248,0.04); }
 
-    .bf-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-      gap: 6px;
-      min-height: 145px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 6px;
-      align-content: start;
-    }
+  .bar-inline {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .bar-track {
+    flex: 1; height: 8px; background: var(--bg-elev);
+    border-radius: 999px; overflow: hidden; min-width: 50px;
+  }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  .bar-fill.amber { background: var(--amber); }
+  .bar-fill.emerald { background: var(--emerald); }
+  .bar-fill.violet { background: var(--violet); }
+  .bar-fill.rose { background: var(--rose); }
 
-    .bf-empty {
-      grid-column: 1 / -1;
-      text-align: center;
-      color: #64748b;
-      padding: 36px 8px;
-      font-size: 12px;
-    }
+  /* Sideboard Preset Cards */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 480px) {
+    .preset-grid { grid-template-columns: 1fr; }
+  }
+  .preset-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .preset-card.active-preset { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,0.35) inset; }
+  .inout-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
+  .inout-box {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 9px;
+  }
+  .inout-box h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: 0.04em; }
+  .inout-box.in h4 { color: #6ee7b7; }
+  .inout-box.out h4 { color: #fda4af; }
+  .inout-box ul { margin: 0; padding-left: 16px; }
 
-    .bf-card {
-      background: var(--bg-card);
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 5px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 4px;
-      position: relative;
-      transition: transform 0.15s, opacity 0.15s, border-color 0.15s;
-    }
+  .sb-builder-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  @media (max-width: 820px) {
+    .sb-builder-grid { grid-template-columns: 1fr; }
+  }
+  .qty-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 5px 8px; border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .qty-ctrl { display: inline-flex; align-items: center; gap: 4px; }
+  .qty-val { font-family: var(--mono); font-weight: 700; min-width: 22px; text-align: center; }
 
-    .bf-card.tapped {
-      transform: rotate(4deg);
-      opacity: 0.68;
-      border-color: #64748b;
-      background: #162032;
-    }
+  /* Export & Rules */
+  .code-area {
+    width: 100%; min-height: 300px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.5;
+    background: var(--bg-elev); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm); padding: 10px; color: #dbeafe; resize: vertical;
+  }
+  .rule-card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .rule-card.warn { border-left-color: var(--amber); }
+  .rule-card.violet { border-left-color: var(--violet); }
+  .rule-card.rose { border-left-color: var(--rose); }
+  .rule-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .rule-title { font-weight: 700; font-size: 13px; color: #fff; }
+  .rule-body { font-size: 12.5px; color: var(--text-dim); margin: 0; }
 
-    .bf-card-name {
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.2;
-      word-break: break-word;
-    }
-
-    .bf-card-sub {
-      font-size: 9.5px;
-      color: var(--text-muted);
-    }
-
-    .bf-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 3px;
-      margin-top: 2px;
-    }
-
-    .bf-controls button {
-      padding: 2px 4px;
-      font-size: 9.5px;
-      flex: 1;
-    }
-
-    .counter-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #0f172a;
-      border: 1px solid #475569;
-      border-radius: 4px;
-      padding: 1px 4px;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--accent-amber);
-    }
-
-    .counter-pill button {
-      padding: 0 4px;
-      font-size: 10px;
-      border: none;
-      background: transparent;
-      color: #fff;
-    }
-
-    /* Card Type Borders */
-    .type-land { border-left: 3px solid #f59e0b; }
-    .type-creature { border-left: 3px solid #10b981; }
-    .type-spell { border-left: 3px solid #38bdf8; }
-    .type-perm { border-left: 3px solid #a855f7; }
-    .type-token { border-left: 3px solid #eab308; border-style: dashed; }
-
-    /* Hand Area - Full Width 7-Column Grid */
-    .hand-section {
-      padding: 6px 6px 12px 6px;
-      background: #0d1526;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .hand-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 4px;
-      margin-top: 5px;
-      min-height: 126px;
-    }
-
-    .hand-card {
-      background: var(--bg-card);
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 4px 3px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 120px;
-      overflow: hidden;
-    }
-
-    .hand-card.selected {
-      outline: 2px solid var(--accent-blue);
-      background: #24334d;
-    }
-
-    .hand-card.mull-marked {
-      outline: 2px solid var(--accent-rose);
-      background: #3b1824;
-    }
-
-    .hand-cost {
-      font-size: 9px;
-      color: var(--text-muted);
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .hand-name-ja {
-      font-size: 10.5px;
-      font-weight: 700;
-      line-height: 1.18;
-      color: #f8fafc;
-      word-break: break-all;
-      margin: 2px 0;
-    }
-
-    .hand-name-en {
-      font-size: 8.5px;
-      color: #94a3b8;
-      line-height: 1.1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .hand-btns {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 2px;
-      margin-top: 4px;
-    }
-
-    .hand-btns button {
-      padding: 3px 1px;
-      font-size: 9.5px;
-      border-radius: 3px;
-      text-align: center;
-    }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #0f172a;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      width: 100%;
-      max-width: 640px;
-      max-height: 86vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .modal-header {
-      padding: 8px 12px;
-      background: #1e293b;
-      border-bottom: 1px solid #334155;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .modal-body {
-      padding: 10px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .list-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      padding: 6px 8px;
-      border-radius: 6px;
-    }
-
-    .list-row-actions {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .mulligan-banner {
-      background: #4c0519;
-      border: 1px solid #fb7185;
-      padding: 6px 8px;
-      border-radius: 6px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .mulligan-banner.active {
-      display: flex;
-    }
-
-    .miracle-toast {
-      background: #312e81;
-      border: 1px solid #818cf8;
-      padding: 5px 8px;
-      border-radius: 6px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 11px;
-    }
-
-    .miracle-toast.active {
-      display: flex;
-    }
-  </style>
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(3, 8, 18, 0.78);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 920px; max-height: 88vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border-strong);
+    border-radius: 12px; padding: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;
+  }
+  .modal-title { font-size: 15px; font-weight: 700; margin: 0; }
+  .modal-footer {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+    border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px;
+  }
+  .type-group { margin-bottom: 10px; }
+  .type-group-head {
+    font-size: 11.5px; font-weight: 700; color: var(--accent);
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .svg-chart { width: 100%; height: auto; display: block; }
+  .toast {
+    position: fixed; bottom: 18px; right: 18px;
+    background: #10203a; border: 1px solid var(--accent);
+    color: #fff; padding: 9px 14px; border-radius: 8px;
+    box-shadow: var(--shadow); z-index: 1200;
+    font-size: 12.5px; opacity: 0; pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    transform: translateY(8px);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .chip-filter {
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border-strong); background: var(--bg-elev);
+    color: var(--text-dim); font-size: 11.5px; cursor: pointer; font-weight: 600;
+  }
+  .chip-filter.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
+  .small-muted { font-size: 11.5px; color: var(--text-muted); }
+  .scroll-x { overflow-x: auto; }
+</style>
 </head>
 <body>
+<div class="app-shell">
 
-  <!-- Top Bar -->
-  <div class="topbar">
-    <div class="stat-group">
-      <span class="badge">
-        ライフ:
-        <button onclick="changeLife(-1)">-1</button>
-        <span id="lifeVal" class="life-val">20</span>
-        <button onclick="changeLife(1)">+1</button>
-        <button class="btn-rose" onclick="changeLife(-2)" title="古えの墳墓">墳墓-2</button>
-        <button class="btn-purple" onclick="griselbrandDraw()" title="グリセルブランド: 7点支払い7ドロー">グリセル-7/+7</button>
-      </span>
-      <span class="badge">
-        T<span id="turnVal">1</span>
-        <button class="btn-primary" onclick="nextTurn()">次ターン(アンタップ+1引)</button>
-      </span>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">U</div>
+      <div>
+        <h1 class="brand-title">虚空の盃入り青単オムニテル Lab</h1>
+        <p class="brand-sub">Legacy 75枚確定版・完全オフライン対応シミュレーター / 確率検証 / サイド調整</p>
+      </div>
     </div>
+    <div class="header-meta">
+      <span class="badge blue" id="hdr-preset">構成: メイン60 (G1)</span>
+      <span class="badge" id="hdr-counts">土地20 • 青33 • ピッチ8</span>
+      <span class="badge emerald">Offline / GitHub Pages対応</span>
+    </div>
+  </header>
 
-    <div class="stat-group">
-      <button class="btn-emerald" onclick="drawCards(1)">+1引</button>
-      <button onclick="openTopModal(5)">🔍トップ確認</button>
-      <button onclick="startMulligan()">マリガン(<span id="mullCount">0</span>)</button>
-      <button onclick="resetGame()">リセット</button>
-      <span class="badge" id="auditBadge">総計:60枚</span>
-    </div>
-  </div>
+  <!-- Tabs -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="sim" role="tab">1. ひとり回し</button>
+    <button class="tab-btn" data-tab="prob" role="tab">2. 確率・検証</button>
+    <button class="tab-btn" data-tab="side" role="tab">3. サイドガイド＆カスタム</button>
+    <button class="tab-btn" data-tab="ref" role="tab">4. リスト・ルール・戦績</button>
+  </nav>
 
-  <!-- Card Inspector -->
-  <div class="inspector">
-    <div class="inspector-text" id="inspectorText">
-      <span class="inspector-title">カード詳細</span>カードをタップすると日本語・英語の効果テキストが表示されます。
-    </div>
-    <button onclick="openSideboardModal()">サイド(<span id="sbCount">15</span>)</button>
-  </div>
-
-  <!-- Mana & Token Quick Helper -->
-  <div class="manabar">
-    <div class="stat-group">
-      <span class="mana-pip">白(W): <b id="manaW">0</b> <button onclick="addMana('W',1)">+</button><button onclick="addMana('W',-1)">-</button></span>
-      <span class="mana-pip">青(U): <b id="manaU">0</b> <button onclick="addMana('U',1)">+</button><button onclick="addMana('U',-1)">-</button></span>
-      <span class="mana-pip">無(C): <b id="manaC">0</b> <button onclick="addMana('C',1)">+</button><button onclick="addMana('C',-1)">-</button></span>
-      <button onclick="resetMana()">マナ空</button>
-    </div>
-    <div class="stat-group">
-      <button class="btn-amber" onclick="createTreasure()">+宝物トークン</button>
-      <button onclick="untapAll()">全アンタップ</button>
-    </div>
-  </div>
-
-  <!-- Main Area -->
-  <div class="main-area">
-    <!-- Miracle / Draw Notification -->
-    <div id="miracleToast" class="miracle-toast">
-      <span id="miracleMsg">ドローしたカード</span>
-      <button onclick="hideMiracleToast()">閉じる</button>
-    </div>
-
-    <!-- London Mulligan Banner -->
-    <div id="mulliganBanner" class="mulligan-banner">
-      <span>ロンドン・マリガン中：手札から <b id="mullNeed">0</b> 枚選択してボトムへ戻してください（選択中: <b id="mullSelected">0</b>枚）</span>
-      <button class="btn-rose" onclick="confirmMulliganBottom()">選択カードをボトムへ確定</button>
-    </div>
-
-    <!-- Battlefield Header -->
-    <div class="section-header">
-      <span class="section-title">戦場 / Battlefield (<span id="bfCount">0</span>)</span>
-      <div class="stat-group">
-        <button class="btn-primary" onclick="openSearchModal()">🔍 山札を探す (<span id="libCount">53</span>)</button>
-        <button onclick="shuffleLibrary()">シャッフル</button>
-        <button onclick="openZoneModal('graveyard')">墓地 (<span id="gyCount">0</span>)</button>
-        <button onclick="openZoneModal('exile')">追放 (<span id="exCount">0</span>)</button>
+  <!-- ==================== TAB 1: SIMULATOR ==================== -->
+  <section id="tab-sim" class="tab-panel active">
+    <div class="sim-toolbar">
+      <div class="toolbar-group">
+        <div class="segmented" aria-label="先手後手">
+          <button id="btn-play" class="active" type="button">先手 (残53)</button>
+          <button id="btn-draw" type="button">後攻 (残52)</button>
+        </div>
+        <select id="sim-preset-select" class="select" aria-label="デッキ構成"></select>
+      </div>
+      <div class="toolbar-sep"></div>
+      <div class="toolbar-group">
+        <button id="btn-new-game" class="btn primary" type="button">新規ゲーム</button>
+        <button id="btn-mulligan" class="btn amber" type="button">マリガン (-1)</button>
+        <button id="btn-keep" class="btn emerald" type="button" style="display:none;">この手札をキープ</button>
+        <button id="btn-draw-card" class="btn" type="button">ドロー</button>
+        <button id="btn-next-turn" class="btn violet" type="button">次ターン</button>
+        <button id="btn-undo" class="btn" type="button" disabled>戻す</button>
+      </div>
+      <div class="toolbar-sep"></div>
+      <div class="toolbar-group">
+        <button id="btn-sync-calc" class="btn sm" type="button" title="今の残ライブラリーを確率計算機へ転送">残枚数を確率タブへ</button>
       </div>
     </div>
 
-    <!-- Battlefield Grid -->
-    <div id="bfGrid" class="bf-grid">
-      <div class="bf-empty">戦場にカードはありません。手札の「戦」ボタンで場に出せます。</div>
-    </div>
-  </div>
+    <div id="sim-banner-area"></div>
 
-  <!-- Hand Area (Full-Width 7-Column Grid) -->
-  <div class="hand-section">
-    <div class="section-header">
-      <span class="section-title">手札 / Hand (<span id="handCount">7</span>枚)</span>
-      <div class="stat-group">
-        <button onclick="openTopModal(5)">食糧補充(5枚)</button>
-        <button onclick="openTopModal(4)">4枚濾過</button>
-        <button onclick="openTopModal(1)">トップ1枚</button>
+    <div class="sim-status-bar">
+      <div class="stat-pill">
+        <div>
+          <div class="label">ターン / 順番</div>
+          <div class="value" id="st-turn">T1 先手</div>
+        </div>
+        <span class="badge" id="st-phase">マリガン中</span>
       </div>
-    </div>
-    <div id="handGrid" class="hand-grid"></div>
-  </div>
-
-  <!-- Modal: Top Deck Inspection -->
-  <div id="topModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <b>ライブラリートップ確認（上から <span id="topNLabel">5</span> 枚）</b>
-        <div class="stat-group">
-          <button onclick="adjustTopN(-1)">-1枚</button>
-          <button onclick="adjustTopN(1)">+1枚</button>
-          <button class="btn-rose" onclick="closeTopModal()">閉じる</button>
+      <div class="stat-pill">
+        <div>
+          <div class="label">ライフ</div>
+          <div class="value" id="st-life">20</div>
+        </div>
+        <div class="mana-controls">
+          <button class="btn xs" id="btn-life-minus" type="button">-1</button>
+          <button class="btn xs" id="btn-life-plus" type="button">+1</button>
         </div>
       </div>
-      <div class="modal-body">
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="setTopN(5)">5枚 (食糧補充)</button>
-          <button class="btn-primary" onclick="setTopN(4)">4枚 (至高の意志 / 4枚濾過)</button>
-          <button class="btn-primary" onclick="setTopN(1)">1枚 (奇跡/確認)</button>
-          <button class="btn-amber" onclick="putRemainingTopToBottomRandom()">残りを無作為の順番でボトムへ</button>
+      <div class="stat-pill">
+        <div>
+          <div class="label">残ライブラリー</div>
+          <div class="value" id="st-lib">53</div>
         </div>
-        <div id="topList"></div>
+        <span class="small-muted" id="st-land-count-info">場土地: 0</span>
       </div>
-    </div>
-  </div>
-
-  <!-- Modal: Library Search -->
-  <div id="searchModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <b>山札サーチ（選択後に自動シャッフル）</b>
-        <button class="btn-rose" onclick="closeModal('searchModal')">閉じる</button>
-      </div>
-      <div class="modal-body">
-        <div style="display:flex; gap:4px; flex-wrap:wrap;">
-          <button onclick="filterSearch('ALL')">すべて</button>
-          <button class="btn-amber" onclick="filterSearch('FETCH')">フェッチ対象(平地/島/聖域)</button>
-          <button class="btn-primary" onclick="filterSearch('LAND')">土地のみ</button>
+      <div class="stat-pill">
+        <div>
+          <div class="label">土地権 / マリガン</div>
+          <div class="value" id="st-land-drop">0/1 • M0</div>
         </div>
-        <div id="searchList"></div>
+        <button class="btn xs" id="btn-untap-all" type="button">全起立</button>
       </div>
-    </div>
-  </div>
-
-  <!-- Modal: Graveyard / Exile -->
-  <div id="zoneModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <b id="zoneModalTitle">墓地</b>
-        <button class="btn-rose" onclick="closeModal('zoneModal')">閉じる</button>
-      </div>
-      <div class="modal-body" id="zoneList"></div>
-    </div>
-  </div>
-
-  <!-- Modal: Sideboard -->
-  <div id="sbModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-header">
-        <b>サイドボード入れ替え（メイン: <span id="sbMainTotal">60</span>枚 / サイド: <span id="sbSideTotal">15</span>枚）</b>
-        <div class="stat-group">
-          <button class="btn-emerald" onclick="applySideboardAndRestart()">変更して新規ゲーム開始</button>
-          <button class="btn-rose" onclick="closeModal('sbModal')">閉じる</button>
+      <div class="stat-pill">
+        <div>
+          <div class="label">マナプール</div>
+          <div class="value" style="display:flex;gap:4px;align-items:center;">
+            <span class="mana-dot u" id="mp-u">U:0</span>
+            <span class="mana-dot c" id="mp-c">C:0</span>
+            <span class="mana-dot b" id="mp-b">B:0</span>
+          </div>
+        </div>
+        <div class="mana-controls">
+          <button class="btn xs" id="btn-add-u" type="button">+U</button>
+          <button class="btn xs" id="btn-add-c" type="button">+C</button>
+          <button class="btn xs" id="btn-clr-mana" type="button">消</button>
         </div>
       </div>
-      <div class="modal-body" id="sbBody"></div>
+      <div class="stat-pill" id="st-lock-pill">
+        <div>
+          <div class="label">状態フラグ</div>
+          <div id="st-flags" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;">
+            <span class="badge">通常</span>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <script>
-    // ==========================================
-    // 1. MASTER DECK DEFINITION (60 Main + 15 Side)
-    // ==========================================
-    const CARD_DB = {
-      "Massacre Wurm": {
-        en: "Massacre Wurm", ja: "虐殺のワーム", cost: "{3}{B}{B}{B}", category: "creature",
-        text: "6/5 クリーチャー。戦場に出たとき、対戦相手がコントロールするクリーチャーはターン終了時まで-2/-2の修整を受ける。対戦相手がコントロールするクリーチャーが1体死亡するたび、そのプレイヤーは2点のライフを失う。"
-      },
-      "Ashen Rider": {
-        en: "Ashen Rider", ja: "灰燼の乗り手", cost: "{4}{W}{W}{B}{B}", category: "creature",
-        text: "5/5 飛行。戦場に出たとき、または死亡したとき、パーマネント1つを対象とし、それを追放する。"
-      },
-      "Elesh Norn, Grand Cenobite": {
-        en: "Elesh Norn, Grand Cenobite", ja: "大修道士、エリシュ・ノーン", cost: "{5}{W}{W}", category: "creature",
-        text: "4/7 警戒。あなたがコントロールする他のクリーチャーは+2/+2の修整を受ける。対戦相手がコントロールするクリーチャーは-2/-2の修整を受ける。"
-      },
-      "Serra's Emissary": {
-        en: "Serra's Emissary", ja: "セラの使者", cost: "{4}{W}{W}{W}", category: "creature",
-        text: "7/7 飛行。戦場に出るに際し、カード・タイプ1つを選ぶ。あなたとあなたがコントロールするクリーチャーは、選ばれたカード・タイプに対するプロテクションを持つ。"
-      },
-      "Archon of Cruelty": {
-        en: "Archon of Cruelty", ja: "残虐の執政官", cost: "{6}{B}{B}", category: "creature",
-        text: "6/6 飛行。戦場に出たとき、または攻撃するたび、対戦相手1人を対象とする。そのプレイヤーはクリーチャーかプレインズウォーカー1体を生け贄に捧げ、カードを1枚捨て、3点のライフを失う。あなたは3点のライフを得て、カードを1枚引く。"
-      },
-      "Griselbrand": {
-        en: "Griselbrand", ja: "グリセルブランド", cost: "{4}{B}{B}{B}{B}", category: "creature",
-        text: "7/7 飛行、絆魂。7点のライフを支払う：カードを7枚引く。"
-      },
-      "Blightsteel Colossus": {
-        en: "Blightsteel Colossus", ja: "荒廃鋼の巨像", cost: "{12}", category: "creature",
-        text: "11/11 トランプル、感染、破壊不能。いずれかの領域から墓地に置かれる場合、代わりに公開してオーナーのライブラリーに混ぜる。"
-      },
-      "Hullbreacher": {
-        en: "Hullbreacher", ja: "船殻破り", cost: "{2}{U}", category: "creature",
-        text: "3/2 瞬速。対戦相手がドロー・ステップ以外でカードを1枚引くなら、代わりにそのプレイヤーは宝物・トークンを1つ生成するのをあなたが行う。"
-      },
-      "Show and Tell": {
-        en: "Show and Tell", ja: "実物提示教育", cost: "{2}{U}", category: "spell",
-        text: "ソーサリー。各プレイヤーは自分の手札からアーティファクト・クリーチャー・エンチャント・土地カード1枚を戦場に出してもよい。"
-      },
-      "Stock Up": {
-        en: "Stock Up", ja: "食糧補充", cost: "{2}{U}", category: "spell",
-        text: "ソーサリー。あなたのライブラリーの一番上から5枚のカードを見る。そのうち2枚を手札に加え、残りを無作為の順番でライブラリーの一番下に置く。"
-      },
-      "Supreme Will": {
-        en: "Supreme Will", ja: "至高の意志", cost: "{2}{U}", category: "spell",
-        text: "インスタント。以下から1つを選ぶ。・呪文1つを対象とする。それのコントローラーが{3}を支払わない限り、それを打ち消す。・あなたのライブラリーの一番上から4枚のカードを見る。そのうち1枚を手札に加え、残りを無作為の順番でライブラリーの一番下に置く。"
-      },
-      "Terminus": {
-        en: "Terminus", ja: "終末", cost: "{4}{W}{W}", category: "spell",
-        text: "ソーサリー。すべてのクリーチャーをオーナーのライブラリーの一番下に置く。奇跡 {W}（このターン最初に引いたカードがこれである場合、公開して {W} で唱えてよい）"
-      },
-      "Omniscience": {
-        en: "Omniscience", ja: "全知", cost: "{7}{U}{U}{U}", category: "perm",
-        text: "エンチャント。あなたは自分の手札から呪文を、そのマナ・コストを支払うことなく唱えてもよい。"
-      },
-      "Chalice of the Void": {
-        en: "Chalice of the Void", ja: "虚空の杯", cost: "{X}{X}", category: "perm",
-        defaultCounters: 1,
-        text: "アーティファクト。X個の蓄積カウンターが置かれた状態で戦場に出る。蓄積カウンターの個数に等しいマナ総量を持つ呪文が唱えられるたび、それを打ち消す。"
-      },
-      "Lotus Petal": {
-        en: "Lotus Petal", ja: "水蓮の花びら", cost: "{0}", category: "perm",
-        text: "アーティファクト。{T}, 水蓮の花びらを生け贄に捧げる：好きな色1色のマナ1点を加える。"
-      },
-      "Teferi, Time Raveler": {
-        en: "Teferi, Time Raveler", ja: "時を解す者、テフェリー", cost: "{1}{W}{U}", category: "perm",
-        defaultCounters: 4,
-        text: "PW(初期忠誠度4)。対戦相手はソーサリーを唱えられるときにしか呪文を唱えられない。[+1]次のあなたのターンまでソーサリーを瞬速を持つかのように唱えられる。[-3]最大1つのアーティファクト・クリーチャー・エンチャントをオーナーの手札に戻し、1枚引く。"
-      },
-      "Ancient Tomb": {
-        en: "Ancient Tomb", ja: "古えの墳墓", cost: "Land", category: "land",
-        text: "土地。{T}：{C}{C}を加える。古えの墳墓はあなたに2点のダメージを与える。"
-      },
-      "City of Traitors": {
-        en: "City of Traitors", ja: "裏切り者の都", cost: "Land", category: "land",
-        text: "土地。あなたが他の土地をプレイしたとき、裏切り者の都を生け贄に捧げる。{T}：{C}{C}を加える。"
-      },
-      "Flooded Strand": {
-        en: "Flooded Strand", ja: "溢れかえる岸辺", cost: "Land", category: "land",
-        text: "土地。{T}, 1点のライフを支払う, 生け贄：ライブラリーから平地か島カード1枚を探し、戦場に出す。その後ライブラリーを切り直す。"
-      },
-      "Karakas": {
-        en: "Karakas", ja: "カラカス", cost: "Land", category: "land",
-        text: "伝説の土地。{T}：{W}を加える。{T}：伝説のクリーチャー1体を対象とし、それをオーナーの手札に戻す。"
-      },
-      "Island": {
-        en: "Island", ja: "島", cost: "Basic Land", category: "land", isIsland: true,
-        text: "基本土地 — 島。{T}：{U}を加える。"
-      },
-      "Mystic Sanctuary": {
-        en: "Mystic Sanctuary", ja: "神秘の聖域", cost: "Land", category: "land", isIsland: true,
-        text: "土地 — 島。他に島を3つ以上コントロールしていない限りタップ状態で戦場に出る。アンタップ状態で戦場に出たとき、墓地のインスタントかソーサリー1枚をライブラリーの一番上に置いてもよい。"
-      },
-      "Plains": {
-        en: "Plains", ja: "平地", cost: "Basic Land", category: "land",
-        text: "基本土地 — 平地。{T}：{W}を加える。"
-      },
-      // Sideboard Cards
-      "Prismatic Ending": {
-        en: "Prismatic Ending", ja: "虹色の終焉", cost: "{X}{W}", category: "spell",
-        text: "ソーサリー。収斂 — これを唱えるために支払ったマナの色1色につき1以下のマナ総量を持つ、土地でないパーマネント1つを追放する。"
-      },
-      "Containment Priest": {
-        en: "Containment Priest", ja: "封じ込める僧侶", cost: "{1}{W}", category: "creature",
-        text: "2/2 瞬速。トークンでないクリーチャー1体が戦場に出るなら、それが唱えられたのでない場合、代わりにそれを追放する。"
-      },
-      "Rest in Peace": {
-        en: "Rest in Peace", ja: "安らかなる眠り", cost: "{1}{W}", category: "perm",
-        text: "エンチャント。戦場に出たとき、すべての墓地を追放する。カードやトークンがどこからか墓地に置かれるなら、代わりにそれを追放する。"
-      },
-      "Strict Proctor": {
-        en: "Strict Proctor", ja: "厳しい試験官", cost: "{1}{W}", category: "creature",
-        text: "1/3 飛行、護法{2}。パーマネント1つが戦場に出ることで誘発する能力が誘発するたび、そのコントローラーが{2}を支払わない限り、それを打ち消す。"
-      },
-      "Eidolon of Rhetoric": {
-        en: "Eidolon of Rhetoric", ja: "弁論の幻霊", cost: "{2}{W}", category: "creature",
-        text: "1/4 エンチャント・クリーチャー。各プレイヤーは、各ターンに1つしか呪文を唱えられない。"
+    <div class="sim-grid">
+      <div>
+        <!-- Battlefield Non-Land -->
+        <div class="zone-box">
+          <div class="zone-title">
+            <span>戦場 — 非土地パーマネント (<span id="cnt-bf-perm">0</span>)</span>
+            <span class="small-muted" id="bf-note"></span>
+          </div>
+          <div class="cards-row" id="zone-bf-perm"></div>
+        </div>
+
+        <!-- Battlefield Lands -->
+        <div class="zone-box">
+          <div class="zone-title">
+            <span>戦場 — 土地 (<span id="cnt-bf-land">0</span>) <span id="harbinger-tag" style="display:none;color:#7dd3fc;">※海の先駆けで非基本土地は島</span></span>
+            <span class="small-muted">クリックでタップ/アンタップ（墳墓は-2点、都は他土地セットで自壊）</span>
+          </div>
+          <div class="cards-row" id="zone-bf-land"></div>
+        </div>
+
+        <!-- Hand -->
+        <div class="zone-box" id="hand-zone-box">
+          <div class="zone-title">
+            <span>手札 (<span id="cnt-hand">0</span>)</span>
+            <span class="small-muted" id="hand-hint">カードボタンでプレイ・サイクリング・追放</span>
+          </div>
+          <div class="cards-row" id="zone-hand"></div>
+        </div>
+
+        <!-- Graveyard & Exile -->
+        <div class="two-col">
+          <div class="zone-box">
+            <div class="zone-title">
+              <span>墓地 (<span id="cnt-gy">0</span>)</span>
+              <button class="btn xs" id="btn-gy-clear" type="button">追放</button>
+            </div>
+            <div class="mini-list" id="zone-gy"></div>
+          </div>
+          <div class="zone-box">
+            <div class="zone-title">
+              <span>追放 (<span id="cnt-exile">0</span>)</span>
+              <button class="btn xs" id="btn-lib-peek" type="button">山札上5枚確認</button>
+            </div>
+            <div class="mini-list" id="zone-exile"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Action Log & Quick Actions -->
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">クイック操作</h3>
+            <span class="small-muted">実戦確認用</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <button class="btn sm" id="btn-shuffle-lib" type="button">山札シャッフル</button>
+            <button class="btn sm" id="btn-search-island" type="button">島サーチ(手札)</button>
+            <button class="btn sm" id="btn-toggle-harbinger" type="button">海の先駆け切替(仮想)</button>
+          </div>
+          <div class="small-muted" id="quick-deck-summary"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">アクションログ</h3>
+            <button class="btn xs" id="btn-clear-log" type="button">消去</button>
+          </div>
+          <div class="log-box" id="sim-log"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: PROBABILITY & MONTE CARLO ==================== -->
+  <section id="tab-prob" class="tab-panel">
+    <div class="panel" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div>
+        <h2 class="panel-title">厳密超幾何分布 KPI（現在適用中の60枚ベース）</h2>
+        <div class="panel-sub" id="prob-active-desc">構成: メイン60 (G1) — BigIntによる厳密計算（丸め誤差なし）</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select id="prob-preset-select" class="select"></select>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="prob-kpi-grid"></div>
+
+    <div class="two-col">
+      <!-- Chart A: Land Distribution -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">初手7枚の土地枚数分布</h3>
+          <span class="small-muted">Sink込(20) vs 物理土地(18)</span>
+        </div>
+        <div id="chart-lands"></div>
+      </div>
+
+      <!-- Chart B: Key KPI Comparison -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">初動・コンボ確率（現在構成 vs メイン60）</h3>
+          <span class="small-muted">キャントリップ未考慮</span>
+        </div>
+        <div id="chart-kpis"></div>
+      </div>
+    </div>
+
+    <!-- Custom Hypergeometric Calculator -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">ドロー確率計算機（先手53枚 / 後攻52枚対応）</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button class="btn xs" data-calc-mode="60" type="button">初期60枚</button>
+          <button class="btn xs" data-calc-mode="53" type="button">先手T1後(53)</button>
+          <button class="btn xs" data-calc-mode="52" type="button">後攻T1後(52)</button>
+          <button class="btn xs primary" id="btn-calc-from-sim" type="button">ひとり回し残数同期</button>
+        </div>
+      </div>
+      <div class="calc-controls">
+        <div class="field">
+          <label for="calc-N">ライブラリー総数 (N)</label>
+          <input class="input" type="number" id="calc-N" min="1" max="100" value="53">
+        </div>
+        <div class="field">
+          <label for="calc-K">対象カードの残り枚数 (K)</label>
+          <input class="input" type="number" id="calc-K" min="0" max="60" value="4">
+        </div>
+        <div class="field">
+          <label for="calc-n">引く枚数 (n)</label>
+          <input class="input" type="number" id="calc-n" min="1" max="20" value="1">
+        </div>
+        <div class="field">
+          <label for="calc-m">目標枚数 (m枚以上)</label>
+          <input class="input" type="number" id="calc-m" min="1" max="10" value="1">
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;" id="calc-quick-cards"></div>
+      <div class="banner blue" id="calc-result-banner" style="margin-bottom:8px;"></div>
+      <div class="scroll-x">
+        <table id="calc-dist-table"></table>
+      </div>
+    </div>
+
+    <!-- Monte Carlo for Consult the Star Charts -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">《星間航路の助言 / Consult the Star Charts》X推移モンテカルロ</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <select id="mc-trials" class="select">
+            <option value="10000">10,000試行</option>
+            <option value="50000">50,000試行</option>
+          </select>
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="mc-lorien" checked> ロリアンの発見(島サイクリング)込
+          </label>
+          <button class="btn primary" id="btn-run-mc" type="button">シミュレーション実行</button>
+        </div>
+      </div>
+      <p class="small-muted" style="margin:0 0 10px;">
+        現在適用中の60枚構成から、<strong>最適土地配置（都を温存）</strong>と<strong>1T目に都から盃X=1（次ターン以降自壊）</strong>の2シナリオで、先手T2(8枚)・T3(9枚)・T4(10枚)にコントロールできる土地数(X)とキッカー{2}{U}{U}支払可能率（水蓮の花びら込）を比較します。
+      </p>
+      <div class="two-col">
+        <div class="scroll-x">
+          <table id="mc-table">
+            <thead>
+              <tr>
+                <th>ターン / シナリオ</th>
+                <th class="num">平均X</th>
+                <th class="num">X≤2</th>
+                <th class="num">X=3</th>
+                <th class="num">X≥4</th>
+                <th class="num">キッカー可</th>
+              </tr>
+            </thead>
+            <tbody id="mc-tbody">
+              <tr><td colspan="6" class="small-muted">「シミュレーション実行」を押してください。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="chart-mc"></div>
+      </div>
+    </div>
+
+    <!-- Leyline Mulligan Stats -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3 class="panel-title">《虚空の力線》マリガン込み初手到達率</h3>
+        <span class="small-muted" id="leyline-stat-sub">現在の構成の枚数で算出</span>
+      </div>
+      <div class="scroll-x" id="leyline-table-wrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: SIDEBOARD GUIDE & CUSTOM BUILDER ==================== -->
+  <section id="tab-side" class="tab-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">確定75枚・仮想敵別サイドガイド（7プリセット＋メイン60）</h2>
+        <span class="small-muted">ワンクリックで確率タブ＆ひとり回しへ即時反映</span>
+      </div>
+      <div class="preset-grid" id="preset-cards-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">カスタム IN / OUT ビルダー（localStorage自動保存）</h3>
+          <div class="panel-sub">メインからOUT・サイドからINを選び、青カウント・ピッチ孤立率・盃X=1衝突をリアルタイム検証</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button class="btn sm" id="btn-cb-reset" type="button">選択リセット</button>
+          <button class="btn sm emerald" id="btn-cb-apply" type="button">現在構成として適用</button>
+        </div>
+      </div>
+
+      <div id="cb-status-banner" class="banner blue"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <input class="input" id="cb-name" placeholder="カスタム名（例：対青黒ホガーク微調整）" style="flex:1;min-width:200px;">
+        <input class="input" id="cb-note" placeholder="メモ（例：後手で否認を1枚だけ残す）" style="flex:1.5;min-width:220px;">
+        <button class="btn primary" id="btn-cb-save" type="button">カスタム保存</button>
+      </div>
+
+      <div class="sb-builder-grid">
+        <div class="panel" style="margin:0;padding:10px;background:var(--bg-elev);">
+          <div class="zone-title"><span>メインボード 60枚（OUT枚数を指定）</span><span id="cb-out-total">OUT: 0</span></div>
+          <div id="cb-main-list"></div>
+        </div>
+        <div class="panel" style="margin:0;padding:10px;background:var(--bg-elev);">
+          <div class="zone-title"><span>サイドボード 15枚（IN枚数を指定）</span><span id="cb-in-total">IN: 0</span></div>
+          <div id="cb-side-list"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <h4 style="margin:0 0 8px;font-size:13px;color:var(--text-dim);">保存済みカスタム構成</h4>
+        <div id="cb-saved-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: DECKLIST, RULES, MATCH LOG ==================== -->
+  <section id="tab-ref" class="tab-panel">
+    <!-- Decklist Export -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">75枚確定リスト＆エクスポート</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <div class="segmented">
+            <button type="button" class="exp-mode-btn active" data-exp="en">英語 (MTGO)</button>
+            <button type="button" class="exp-mode-btn" data-exp="jp">日本語</button>
+            <button type="button" class="exp-mode-btn" data-exp="both">日英併記</button>
+          </div>
+          <button class="btn sm primary" id="btn-copy-list" type="button">コピー</button>
+          <button class="btn sm emerald" id="btn-dl-list" type="button">TXT保存</button>
+        </div>
+      </div>
+      <div class="two-col">
+        <textarea class="code-area" id="export-textarea" readonly></textarea>
+        <div class="scroll-x" style="max-height:310px;overflow-y:auto;">
+          <table id="deck-summary-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rules Reference -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">ルール＆相互作用早見表（実戦必須チェック）</h2>
+        <input class="input" id="rule-search" placeholder="キーワード検索（例：盃、全知、都、テフェリー）" style="min-width:240px;">
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;" id="rule-tags"></div>
+      <div id="rules-container"></div>
+    </div>
+
+    <!-- Match Log -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">対戦メモ・勝敗ログ（localStorage保存）</h2>
+          <div class="panel-sub">仮想敵ごとの勝率自動集計・Excel対応UTF-8 BOM付CSV出力</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button class="btn sm emerald" id="btn-export-csv" type="button">CSVダウンロード</button>
+          <button class="btn sm rose" id="btn-clear-logs" type="button">全ログ消去</button>
+        </div>
+      </div>
+
+      <form id="match-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:12px;">
+        <div class="field">
+          <label for="mf-date">日付</label>
+          <input class="input" type="date" id="mf-date" required>
+        </div>
+        <div class="field">
+          <label for="mf-opp">相手デッキ</label>
+          <select class="select" id="mf-opp">
+            <option value="Dimirホガーク">Dimirホガーク</option>
+            <option value="BG/Jundホガーク">BG/Jundホガーク</option>
+            <option value="エルドラージ">エルドラージ</option>
+            <option value="アゾリウステンポ">アゾリウステンポ</option>
+            <option value="スニークショー">スニークショー</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mf-pd">先後</label>
+          <select class="select" id="mf-pd">
+            <option value="先手">先手</option>
+            <option value="後攻">後攻</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mf-result">結果</label>
+          <select class="select" id="mf-result">
+            <option value="2-0">2-0 (勝)</option>
+            <option value="2-1">2-1 (勝)</option>
+            <option value="1-2">1-2 (負)</option>
+            <option value="0-2">0-2 (負)</option>
+            <option value="1-1">1-1 (分)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mf-mull">マリガン回数(G1/計)</label>
+          <input class="input" type="text" id="mf-mull" placeholder="例: 0 / 1">
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="mf-memo">反省・メモ</label>
+          <input class="input" type="text" id="mf-memo" placeholder="例: 力線2枚キープで借り手ケア成功、S&T通し勝ち">
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end;">
+          <button class="btn primary" type="submit" style="width:100%;">記録を追加</button>
+        </div>
+      </form>
+
+      <div class="two-col" style="margin-bottom:10px;">
+        <div class="kpi-grid" id="log-kpi-grid" style="margin:0;"></div>
+        <div class="scroll-x">
+          <table id="log-summary-table"></table>
+        </div>
+      </div>
+
+      <div class="scroll-x">
+        <table id="log-history-table"></table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Reusable Modal -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-title">選択</h3>
+      <button class="btn sm" id="modal-close" type="button">閉じる</button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== CARD DATABASE (FINAL 75) ==================== */
+  const CARD_DB = {
+    "Show and Tell": {
+      en: "Show and Tell", jp: "実物提示教育", cost: "{2}{U}", mv: 3,
+      type: "Sorcery", typeJp: "ソーサリー", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: false, isCombo: true, isPayoff: false, isSelection: false,
+      note: "手札のアーティファクト/クリーチャー/エンチャント/土地1枚を場へ。"
+    },
+    "Omniscience": {
+      en: "Omniscience", jp: "全知", cost: "{7}{U}{U}{U}", mv: 10,
+      type: "Enchantment", typeJp: "エンチャント", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: true, isCombo: true, isPayoff: true, isSelection: false,
+      note: "手札の呪文を無料詠唱。ただし印刷MVは不変(盃X=1注意)・キッカー別途必要。"
+    },
+    "Atraxa, Grand Unifier": {
+      en: "Atraxa, Grand Unifier", jp: "偉大なる統一者、アトラクサ", cost: "{3}{G}{W}{U}{B}", mv: 7,
+      type: "Creature", typeJp: "伝説のクリーチャー", color: "M", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: true, isCombo: true, isPayoff: true, isSelection: false,
+      note: "7/7 飛行・警戒・接死・絆魂。ETBで上10枚を公開しタイプごとに最大1枚手札。"
+    },
+    "Emrakul, the Aeons Torn": {
+      en: "Emrakul, the Aeons Torn", jp: "引き裂かれし永劫、エムラクール", cost: "{15}", mv: 15,
+      type: "Creature", typeJp: "伝説のクリーチャー", color: "C", isBlue: false, isPitch: false,
+      isLand: false, isPermanent: true, isCombo: true, isPayoff: true, isSelection: false,
+      note: "15/15 飛行・滅殺6・プロテクション有色呪文。唱えると追加ターン。"
+    },
+    "Stock Up": {
+      en: "Stock Up", jp: "食糧補充", cost: "{2}{U}", mv: 3,
+      type: "Sorcery", typeJp: "ソーサリー", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: false, isCombo: false, isPayoff: false, isSelection: true,
+      note: "上5枚を見て2枚を手札、残りを好きな順で下へ。全知下最強のチェイン札。"
+    },
+    "Consult the Star Charts": {
+      en: "Consult the Star Charts", jp: "星間航路の助言", cost: "{1}{U}", mv: 2,
+      type: "Instant", typeJp: "インスタント", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: false, isCombo: false, isPayoff: false, isSelection: true,
+      note: "上X枚(X=場土地数)見て1枚、キッカー{1}{U}で2枚手札。MVは常に2。"
+    },
+    "Lórien Revealed": {
+      en: "Lórien Revealed", jp: "ロリアンの発見", cost: "{3}{U}{U}", mv: 5,
+      type: "Sorcery", typeJp: "ソーサリー", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: false, isCombo: false, isPayoff: false, isSelection: true,
+      note: "3ドロー。島サイクリング{1}は起動型能力のため虚空の盃X=1を貫通。"
+    },
+    "Chalice of the Void": {
+      en: "Chalice of the Void", jp: "虚空の盃", cost: "{X}{X}", mv: 0,
+      type: "Artifact", typeJp: "アーティファクト", color: "C", isBlue: false, isPitch: false,
+      isLand: false, isPermanent: true, isCombo: false, isPayoff: false, isSelection: false,
+      note: "X=1でMV1呪文を全て打ち消し。放逐(MV1)との自爆に注意。"
+    },
+    "Lotus Petal": {
+      en: "Lotus Petal", jp: "水蓮の花びら", cost: "{0}", mv: 0,
+      type: "Artifact", typeJp: "アーティファクト", color: "C", isBlue: false, isPitch: false,
+      isLand: false, isPermanent: true, isCombo: false, isPayoff: false, isSelection: false,
+      note: "生け贄で好きな色1マナ。全知・盃・T1 S&Tの加速。"
+    },
+    "Force of Will": {
+      en: "Force of Will", jp: "意志の力", cost: "{3}{U}{U}", mv: 5,
+      type: "Instant", typeJp: "インスタント", color: "U", isBlue: true, isPitch: true,
+      isLand: false, isPermanent: false, isCombo: false, isPayoff: false, isSelection: false,
+      note: "代替コスト：ライフ1点＋青カード1枚追放。自ターン・相手ターン両対応。"
+    },
+    "Misdirection": {
+      en: "Misdirection", jp: "誤った指図", cost: "{3}{U}{U}", mv: 5,
+      type: "Instant", typeJp: "インスタント", color: "U", isBlue: true, isPitch: true,
+      isLand: false, isPermanent: false, isCombo: false, isPayoff: false, isSelection: false,
+      note: "代替：青1枚追放。単一対象の呪文のみ対象変更(騙し討ち・2対象活性の力不可)。"
+    },
+    "Mystical Dispute": {
+      en: "Mystical Dispute", jp: "神秘の論争", cost: "{2}{U}", mv: 3,
+      type: "Instant", typeJp: "インスタント", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: false, isCombo: false, isPayoff: false, isSelection: false,
+      note: "青呪文対象で{2}軽減。{U}で唱えても印刷MVは3→盃X=1貫通。"
+    },
+    "Subtlety": {
+      en: "Subtlety", jp: "緻密", cost: "{2}{U}{U}", mv: 4,
+      type: "Creature", typeJp: "クリーチャー", color: "U", isBlue: true, isPitch: true,
+      isLand: false, isPermanent: true, isCombo: false, isPayoff: false, isSelection: false,
+      note: "3/3 飛行・瞬速。想起(青1枚追放)でクリーチャーかPW呪文を上下送り。"
+    },
+    "Sink into Stupor": {
+      en: "Sink into Stupor", jp: "昏迷への没入", backJp: "眠りの泉", cost: "{1}{U}{U}", mv: 3,
+      type: "Instant", typeJp: "インスタント//土地", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isMDFCLand: true, isPermanent: false, isCombo: false, isPayoff: false, isSelection: false,
+      note: "CR 712.8a: 山札・手札・公開時は表面(インスタント/MV3)。裏は3点アンタップ青土地。"
+    },
+    "Ancient Tomb": {
+      en: "Ancient Tomb", jp: "古えの墳墓", cost: "", mv: 0,
+      type: "Land", typeJp: "土地", color: "C", isBlue: false, isPitch: false,
+      isLand: true, isSol: true, isBasic: false, isBlueLand: false, isPermanent: true,
+      note: "{T}: {C}{C}＋2点ダメージ。(海の先駆け下では島になりダメなし)"
+    },
+    "City of Traitors": {
+      en: "City of Traitors", jp: "裏切り者の都", cost: "", mv: 0,
+      type: "Land", typeJp: "土地", color: "C", isBlue: false, isPitch: false,
+      isLand: true, isSol: true, isBasic: false, isBlueLand: false, isPermanent: true,
+      note: "{T}: {C}{C}。他の土地プレイで自壊。(海の先駆け下では島になり自壊なし)"
+    },
+    "Island": {
+      en: "Island", jp: "島", cost: "", mv: 0,
+      type: "Land", typeJp: "基本土地—島", color: "U", isBlue: false, isPitch: false,
+      isLand: true, isSol: false, isBasic: true, isBlueLand: true, isPermanent: true,
+      note: "{T}: {U}。ロリアンの発見のサーチ先。"
+    },
+    "Otawara, Soaring City": {
+      en: "Otawara, Soaring City", jp: "天上都市、大田原", cost: "", mv: 0,
+      type: "Land", typeJp: "伝説の土地", color: "U", isBlue: false, isPitch: false,
+      isLand: true, isSol: false, isBasic: false, isBlueLand: true, isPermanent: true,
+      note: "魂力{3}{U}は起動型能力→テフェリー・盃X=1・打ち消しを全貫通。"
+    },
+    // Sideboard
+    "Leyline of the Void": {
+      en: "Leyline of the Void", jp: "虚空の力線", cost: "{2}{B}{B}", mv: 4,
+      type: "Enchantment", typeJp: "エンチャント", color: "B", isBlue: false, isPitch: false,
+      isLand: false, isPermanent: true, isCombo: false, isPayoff: false, isSelection: false,
+      note: "初手なら0T目場へ。暗黒物質1/2固定・月影1/1固定・ホガーク追放。"
+    },
+    "Harbinger of the Seas": {
+      en: "Harbinger of the Seas", jp: "海の先駆け", cost: "{2}{U}", mv: 3,
+      type: "Creature", typeJp: "クリーチャー", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: true, isCombo: false, isPayoff: false, isSelection: false,
+      note: "2/2。基本でない土地は島(自分の墳墓・都も島化)。"
+    },
+    "Consign to Memory": {
+      en: "Consign to Memory", jp: "記憶への放逐", cost: "{U}", mv: 1,
+      type: "Instant", typeJp: "インスタント", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: false, isCombo: false, isPayoff: false, isSelection: false,
+      note: "MV1! 自分の盃X=1と衝突。誘発能力・無色呪文消し(複製{1})。"
+    },
+    "Trickbind": {
+      en: "Trickbind", jp: "策略縛り", cost: "{1}{U}", mv: 2,
+      type: "Instant", typeJp: "インスタント", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: false, isCombo: false, isPayoff: false, isSelection: false,
+      note: "刹那。騙し討ち/グリセルブランド起動・エムラ/アトラクサ/灰燼誘発停止。"
+    },
+    "Negate": {
+      en: "Negate", jp: "否認", cost: "{1}{U}", mv: 2,
+      type: "Instant", typeJp: "インスタント", color: "U", isBlue: true, isPitch: false,
+      isLand: false, isPermanent: false, isCombo: false, isPayoff: false, isSelection: false,
+      note: "非クリーチャー呪文を確定打ち消し。青ピッチ可・MV2で盃X=1回避。"
+    }
+  };
+
+  const MAIN_DECK = {
+    "Show and Tell": 4,
+    "Omniscience": 4,
+    "Atraxa, Grand Unifier": 4,
+    "Emrakul, the Aeons Torn": 1,
+    "Stock Up": 4,
+    "Consult the Star Charts": 4,
+    "Lórien Revealed": 2,
+    "Chalice of the Void": 4,
+    "Lotus Petal": 4,
+    "Force of Will": 4,
+    "Misdirection": 2,
+    "Mystical Dispute": 1,
+    "Subtlety": 2,
+    "Sink into Stupor": 2,
+    "Ancient Tomb": 4,
+    "City of Traitors": 3,
+    "Island": 10,
+    "Otawara, Soaring City": 1
+  };
+
+  const SIDEBOARD = {
+    "Leyline of the Void": 4,
+    "Mystical Dispute": 2,
+    "Harbinger of the Seas": 2,
+    "Consign to Memory": 3,
+    "Trickbind": 2,
+    "Negate": 2
+  };
+
+  const PRESETS = [
+    {
+      id: "main60",
+      name: "メイン60 (G1)",
+      badge: "ベースライン",
+      in: {},
+      out: {},
+      oppPlan: "1ゲーム目基準。虚空の盃X=1＋最速Show and Tell→全知/アトラクサを目指す。",
+      notes: "青33枚(非ピッチ25)・ピッチ8枚(孤立率0.94%)・土地20枚(Sink込)。"
+    },
+    {
+      id: "hogaak_ub_play",
+      name: "対ディミーア・ホガーク（先手）",
+      badge: "6 IN / 6 OUT",
+      in: { "Leyline of the Void": 4, "Mystical Dispute": 2 },
+      out: { "Consult the Star Charts": 4, "Subtlety": 2 },
+      oppPlan: "想定IN: 厚かましい借り手・記憶への放逐・否定の力・ダウスィー・無のロッド・Feed the Swarm。",
+      notes: "力線で暗黒物質1/2＆月影1/1固定。先手盃X=1で1マナ群も全停止(0T力線or1T盃=58.88%)。力線2枚初手は両方設置推奨。"
+    },
+    {
+      id: "hogaak_ub_draw",
+      name: "対ディミーア・ホガーク（後手）",
+      badge: "8 IN / 8 OUT",
+      in: { "Leyline of the Void": 4, "Mystical Dispute": 2, "Negate": 2 },
+      out: { "Consult the Star Charts": 4, "Chalice of the Void": 2, "Subtlety": 2 },
+      oppPlan: "想定IN: 同上。後手では相手の1T目展開後に盃X=1が間に合わない展開が増える。",
+      notes: "盃を2枚に絞り否認2で借り手出来事・Feed the Swarm・否定の力・放逐等に対応。力線単独頼みではなく決着手の有無でマリガン判断。"
+    },
+    {
+      id: "hogaak_bg",
+      name: "対BG/Jundホガーク（緑入り）",
+      badge: "6 IN / 6 OUT",
+      in: { "Leyline of the Void": 4, "Negate": 2 },
+      out: { "Consult the Star Charts": 4, "Mystical Dispute": 1, "Misdirection": 1 },
+      oppPlan: "想定IN: 活性の力(2枚同時割!)・自然の要求・母聖樹・思考囲い/陰謀団式療法増量。",
+      notes: "誤った指図は2枚対象の活性の力に無効。否認2枚で活性の力を直接止める。緑入り相手に力線2枚初手なら1枚置きも検討。"
+    },
+    {
+      id: "eldrazi",
+      name: "対エルドラージ",
+      badge: "7 IN / 7 OUT",
+      in: { "Consign to Memory": 3, "Harbinger of the Seas": 2, "Trickbind": 2 },
+      out: { "Chalice of the Void": 4, "Misdirection": 2, "Mystical Dispute": 1 },
+      oppPlan: "想定: 魂の洞窟・2マナランド・虚空の盃・不毛の大地・難題の予見者。(※Vexing Bauble / Sowing Mycospawnは禁止済)",
+      notes: "盃4＋指図2＋論争1を綺麗に抜けるベスト噛み合い。相手の盃X=1上でも放逐を複製{1}で通せる。海の先駆けで自前の墳墓・都も島化。"
+    },
+    {
+      id: "uw_play",
+      name: "対アゾリウステンポ（先手）",
+      badge: "4 IN / 4 OUT",
+      in: { "Mystical Dispute": 2, "Negate": 2 },
+      out: { "Consult the Star Charts": 2, "Subtlety": 1, "Emrakul, the Aeons Torn": 1 },
+      oppPlan: "想定IN: テフェリー・ラヴィニア・空の怒り・記憶への放逐・水流破・神秘の論争。",
+      notes: "先手1T目盃X=1で1マナ群＆放逐＆水流破を封鎖しつつ、貫通するテフェリー/ラヴィニア/論争/空の怒りを論争3＋否認2で押さえる。"
+    },
+    {
+      id: "uw_draw",
+      name: "対アゾリウステンポ（後手）",
+      badge: "4 IN / 4 OUT",
+      in: { "Mystical Dispute": 2, "Negate": 2 },
+      out: { "Chalice of the Void": 2, "Subtlety": 1, "Emrakul, the Aeons Torn": 1 },
+      oppPlan: "想定IN: 同上。後手2T目盃はDaze・虹色の終焉・空の怒りで捌かれやすい。",
+      notes: "星間航路の助言4枚を残して枚数勝負に対応。着地済みのテフェリーは天上都市、大田原(魂力)か自ターンSinkで戻す。"
+    },
+    {
+      id: "sneak",
+      name: "対スニークショー",
+      badge: "6 IN / 6 OUT",
+      in: { "Mystical Dispute": 2, "Trickbind": 2, "Negate": 2 },
+      out: { "Consult the Star Charts": 4, "Subtlety": 2 },
+      oppPlan: "想定IN: 紅蓮破/赤霊破・狼狽の嵐・神秘の論争・放逐・灰燼の騎兵・攪乱のフルート。",
+      notes: "盃X=1は4枚維持(放逐は絶対に入れない)。騙し討ちは対象を取らず指図不可→FoW4＋否認2＋策略縛り2で管理。(別案: 緻密1残し/アトラクサ1減)"
+    }
+  ];
+
+  const RULES_FAQ = [
+    { tag: "盃X=1", level: "warn", title: "全知（Omniscience）で無料詠唱しても虚空の盃X=1に打ち消される", body: "マナコストを支払わず唱えても印刷上のマナ総量(MV)は変化しません。記憶への放逐(MV1)などを自分の盃X=1下で全知経由で唱えても打ち消されます。" },
+    { tag: "盃X=1", level: "info", title: "神秘の論争は軽減{U}で唱えても印刷MV=3のため盃X=1を貫通", body: "コスト軽減はスタック上のマナ総量を変えません。青呪文に対して{U}で唱えても盃X=1に引っかかりません。" },
+    { tag: "盃X=1", level: "warn", title: "記憶への放逐(MV1)は自分の盃X=1と衝突・相手盃は複製{1}で突破", body: "放逐を入れるマッチ（対エルドラージ）では必ず盃を全抜きします。相手の盃X=1がある時は、複製{1}を1回払ってコピーを盃の打ち消し誘発へ対象に取れば解決します。" },
+    { tag: "全知", level: "violet", title: "星間航路の助言のキッカー{1}{U}は全知下でも無料にならない", body: "キッカーは追加コストのため、全知から無料で唱えても2枚手札に加えるには実マナ{1}{U}が必要です。素撃ちでもMVは2のままなので盃X=1は回避します。" },
+    { tag: "盃X=1", level: "info", title: "ロリアンの発見の島サイクリング{1}は起動型能力のため盃X=1を貫通", body: "呪文の詠唱ではないので虚空の盃に打ち消されません。また、相手の血染めの月・海の先駆け対策にもなります。" },
+    { tag: "アトラクサ/両面", level: "info", title: "昏迷への没入 // 眠りの泉 はライブラリー内では表面（インスタント/MV3）のみ", body: "CR 712.8aにより、両面カードは戦場/スタック以外では表面の特性のみを持ちます。アトラクサの上10枚公開時は「インスタント」枠で拾えます。" },
+    { tag: "テフェリー", level: "violet", title: "天上都市、大田原の魂力{3}{U}はテフェリー・盃X=1・通常打ち消し全貫通", body: "起動型能力であるため、時を解く者、テフェリーの「ソーサリータイミング限定」も虚空の盃もすり抜けてバウンスできます。" },
+    { tag: "都/海の先駆け", level: "warn", title: "海の先駆け下では古えの墳墓・裏切り者の都も「島」になる", body: "基本でない土地はすべてタイプ「島」になり元の能力を失います。墳墓の2点ダメージも、裏切り者の都の自壊誘発も消えますが、{C}{C}加速も止まります。" },
+    { tag: "ホガーク", level: "warn", title: "虚空の力線下の暗黒物質の操り手・月影・ホガークの挙動", body: "力線は置換効果で墓地行きを追放します。暗黒物質の操り手は墓地0枚で1/2固定、月影は誘発せず1/1威迫固定になります。ただし手札に握られたホガーク本体はShow and Tellで場に出せます。" },
+    { tag: "ホガーク", level: "info", title: "アトラクサ(7/7接死絆魂) vs ホガーク(8/8トランプル)", body: "アトラクサでブロックすると7点接死ダメージでホガークが死亡、こちらは1点貫通＋7点回復で差し引き+6点ライフの有利トレードになります。" },
+    { tag: "誤った指図", level: "warn", title: "誤った指図の対象制限（実物提示教育・騙し討ち・活性の力・放逐）", body: "対象を取らない呪文(S&T・騙し討ち・テフェリー・盃)や2枚対象の活性の力には無効。記憶への放逐の対象は「無色呪文か誘発能力」のため青い指図自身へは曲げられません。虹色の終焉は対戦相手管理の制限により相手側へ曲げ不可。" },
+    { tag: "スニークショー", level: "info", title: "策略縛り(刹那)の主な標的", body: "騙し討ち起動・グリセルブランド起動・エムラクール唱えた時誘発・アトラクサ/灰燼の騎兵ETB(全知を置いた直後の保険)・不毛の大地起動を打ち消されず停止します。" },
+    { tag: "禁止/メタ", level: "rose", title: "レガシー禁止カード注記（2026年11月30日改定時点）", body: "対エルドラージで以前警戒対象になりやすかった Vexing Bauble（2024年12月16日禁止）と Sowing Mycospawn（2025年3月31日禁止）はすでに禁止されています。無料詠唱をVexing Baubleで止められる前提は不要です。" }
+  ];
+
+  /* ==================== STORAGE KEYS ==================== */
+  const LS_CUSTOM_PRESETS = "chalice_omnitell_custom_presets_v1";
+  const LS_MATCH_LOGS = "chalice_omnitell_match_logs_v1";
+
+  /* ==================== HELPER: EXACT BIGINT COMBINATORICS ==================== */
+  const FACT_CACHE = [1n];
+  function factBig(n) {
+    for (let i = FACT_CACHE.length; i <= n; i++) FACT_CACHE[i] = FACT_CACHE[i - 1] * BigInt(i);
+    return FACT_CACHE[n];
+  }
+  function combBig(n, k) {
+    if (k < 0 || k > n) return 0n;
+    return factBig(n) / (factBig(k) * factBig(n - k));
+  }
+  function ratioPercent(numBig, denBig) {
+    if (denBig === 0n) return 0;
+    const scaled = (numBig * 1000000n) / denBig;
+    return Number(scaled) / 10000;
+  }
+  function pExactPct(N, K, n, m) {
+    if (m < 0 || m > n || m > K || n - m > N - K) return 0;
+    return ratioPercent(combBig(K, m) * combBig(N - K, n - m), combBig(N, n));
+  }
+  function pAtLeastPct(N, K, n, m) {
+    const maxK = Math.min(K, n);
+    let num = 0n;
+    for (let i = Math.max(0, m); i <= maxK; i++) {
+      if (n - i <= N - K) num += combBig(K, i) * combBig(N - K, n - i);
+    }
+    return ratioPercent(num, combBig(N, n));
+  }
+
+  /* ==================== DECK / STATS HELPERS ==================== */
+  function buildDeckFromPreset(preset) {
+    const deck = { ...MAIN_DECK };
+    if (preset) {
+      for (const [k, v] of Object.entries(preset.out || {})) {
+        deck[k] = (deck[k] || 0) - v;
+        if (deck[k] <= 0) delete deck[k];
       }
+      for (const [k, v] of Object.entries(preset.in || {})) {
+        deck[k] = (deck[k] || 0) + v;
+      }
+    }
+    return deck;
+  }
+
+  function deckStats(deck) {
+    let total = 0, blue = 0, pitch = 0, landsPhys = 0, landsMdfc = 0;
+    let sol = 0, city = 0, uLands = 0, petal = 0, chalice = 0, leyline = 0;
+    let st = 0, omni = 0, atraxa = 0, emrakul = 0, stock = 0, consult = 0, lorien = 0, mv1 = 0;
+    for (const [name, q] of Object.entries(deck)) {
+      if (!q) continue;
+      const c = CARD_DB[name];
+      total += q;
+      if (c.isBlue) blue += q;
+      if (c.isPitch) pitch += q;
+      if (c.isLand) {
+        landsPhys += q;
+        if (c.isSol) sol += q;
+        if (name === "City of Traitors") city += q;
+        if (c.isBlueLand) uLands += q;
+      }
+      if (c.isMDFCLand) { landsMdfc += q; uLands += q; }
+      if (name === "Lotus Petal") petal += q;
+      if (name === "Chalice of the Void") chalice += q;
+      if (name === "Leyline of the Void") leyline += q;
+      if (name === "Show and Tell") st += q;
+      if (name === "Omniscience") omni += q;
+      if (name === "Atraxa, Grand Unifier") atraxa += q;
+      if (name === "Emrakul, the Aeons Torn") emrakul += q;
+      if (name === "Stock Up") stock += q;
+      if (name === "Consult the Star Charts") consult += q;
+      if (name === "Lórien Revealed") lorien += q;
+      if (!c.isLand && c.mv === 1) mv1 += q;
+    }
+    const landsTotal = landsPhys + landsMdfc;
+    const combo = st + omni + atraxa + emrakul;
+    const sel = stock + consult + lorien;
+    const payoffs = omni + atraxa + emrakul;
+
+    // Exact probabilities for total=60 (fallback dynamically if custom size != 60)
+    const N = total || 60;
+    const denom7 = combBig(N, 7);
+    const denom8 = combBig(N, 8);
+
+    // P(>=1 pitch) & P(1 pitch & 0 other blue | >=1 pitch)
+    let pPitch7 = 0, deadSingleCond = 0;
+    if (pitch > 0) {
+      pPitch7 = pAtLeastPct(N, pitch, 7, 1);
+      const deadNum = BigInt(pitch) * combBig(N - blue, 6);
+      const pPitchNum = denom7 - combBig(N - pitch, 7);
+      deadSingleCond = ratioPercent(deadNum, pPitchNum);
+    }
+
+    // Exact T1 Chalice X=1 (needs >=1 Chalice and (sol>=1 or (uLands>=1 and petal>=1) or petal>=2))
+    let t1ChNum = 0n, t0LeyOrT1Ch = 0n;
+    const otherLeyCh = N - chalice - sol - petal - uLands - leyline;
+    if (chalice > 0 || leyline > 0) {
+      for (let l = 0; l <= Math.min(leyline, 7); l++) {
+        for (let c = 0; c <= Math.min(chalice, 7 - l); c++) {
+          for (let s = 0; s <= Math.min(sol, 7 - l - c); s++) {
+            for (let p = 0; p <= Math.min(petal, 7 - l - c - s); p++) {
+              for (let u = 0; u <= Math.min(uLands, 7 - l - c - s - p); u++) {
+                const r = 7 - l - c - s - p - u;
+                if (r < 0 || r > otherLeyCh) continue;
+                const w = combBig(leyline, l) * combBig(chalice, c) * combBig(sol, s) * combBig(petal, p) * combBig(uLands, u) * combBig(otherLeyCh, r);
+                const t1ch = c >= 1 && (s >= 1 || (u >= 1 && p >= 1) || p >= 2);
+                if (t1ch) t1ChNum += w;
+                if (l >= 1 || t1ch) t0LeyOrT1Ch += w;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Exact T1 S&T (7 cards) and T2 S&T / Stock Up (8 cards)
+    function calcSpell2U(spellCount, nCards, turn1Only) {
+      if (spellCount <= 0) return 0;
+      const other = N - spellCount - sol - petal - uLands;
+      const den = combBig(N, nCards);
+      let num = 0n;
+      for (let sp = 1; sp <= Math.min(spellCount, nCards); sp++) {
+        for (let s = 0; s <= Math.min(sol, nCards - sp); s++) {
+          for (let p = 0; p <= Math.min(petal, nCards - sp - s); p++) {
+            for (let u = 0; u <= Math.min(uLands, nCards - sp - s - p); u++) {
+              const r = nCards - sp - s - p - u;
+              if (r < 0 || r > other) continue;
+              let ok = false;
+              if (turn1Only) {
+                ok = (s >= 1 && p >= 1) || (u >= 1 && p >= 2) || p >= 3;
+              } else {
+                ok = (s >= 1 && (u >= 1 || p >= 1)) || (u >= 2 && p >= 1) || (u >= 1 && p >= 2) || (s >= 2 && p >= 1) || p >= 3;
+              }
+              if (ok) num += combBig(spellCount, sp) * combBig(sol, s) * combBig(petal, p) * combBig(uLands, u) * combBig(other, r);
+            }
+          }
+        }
+      }
+      return ratioPercent(num, den);
+    }
+
+    function calcConsultT2(nCards) {
+      if (consult <= 0) return 0;
+      const other = N - consult - sol - petal - uLands;
+      const den = combBig(N, nCards);
+      let num = 0n;
+      for (let sp = 1; sp <= Math.min(consult, nCards); sp++) {
+        for (let s = 0; s <= Math.min(sol, nCards - sp); s++) {
+          for (let p = 0; p <= Math.min(petal, nCards - sp - s); p++) {
+            for (let u = 0; u <= Math.min(uLands, nCards - sp - s - p); u++) {
+              const r = nCards - sp - s - p - u;
+              if (r < 0 || r > other) continue;
+              const ok = u >= 2 || (u >= 1 && (s >= 1 || p >= 1)) || (s >= 1 && p >= 1) || p >= 2;
+              if (ok) num += combBig(consult, sp) * combBig(sol, s) * combBig(petal, p) * combBig(uLands, u) * combBig(other, r);
+            }
+          }
+        }
+      }
+      return ratioPercent(num, den);
+    }
+
+    // S&T + Payoff in 8 cards
+    let stPay8Num = 0n;
+    const otherSP = N - st - payoffs;
+    for (let a = 1; a <= Math.min(st, 8); a++) {
+      for (let b = 1; b <= Math.min(payoffs, 8 - a); b++) {
+        const r = 8 - a - b;
+        if (r >= 0 && r <= otherSP) stPay8Num += combBig(st, a) * combBig(payoffs, b) * combBig(otherSP, r);
+      }
+    }
+
+    return {
+      total, blue, nonPitchBlue: blue - pitch, pitch,
+      landsPhys, landsMdfc, landsTotal, sol, city, uLands, petal,
+      chalice, leyline, st, omni, atraxa, emrakul, combo, sel, mv1, consult, stock, lorien,
+      pPitch7, deadSingleCond,
+      pT1Chalice: ratioPercent(t1ChNum, denom7),
+      pT0LeyOrT1Ch: ratioPercent(t0LeyOrT1Ch, denom7),
+      pT1ST: calcSpell2U(st, 7, true),
+      pT2ST: calcSpell2U(st, 8, false),
+      pT2Stock: calcSpell2U(stock, 8, false),
+      pT2Consult: calcConsultT2(8),
+      pSTPay8: ratioPercent(stPay8Num, denom8),
+      p0LandTot: pExactPct(N, landsTotal, 7, 0),
+      p0LandPhys: pExactPct(N, landsPhys, 7, 0),
+      pSol7: pAtLeastPct(N, sol, 7, 1),
+      pCity7: pAtLeastPct(N, city, 7, 1),
+      pLey7: pAtLeastPct(N, leyline, 7, 1),
+      pLey2Plus7: pAtLeastPct(N, leyline, 7, 2)
     };
+  }
 
-    const INITIAL_MAIN_LIST = [
-      ["Massacre Wurm", 2],
-      ["Ashen Rider", 1],
-      ["Elesh Norn, Grand Cenobite", 1],
-      ["Serra's Emissary", 1],
-      ["Archon of Cruelty", 1],
-      ["Griselbrand", 2],
-      ["Blightsteel Colossus", 1],
-      ["Hullbreacher", 1],
-      ["Show and Tell", 4],
-      ["Stock Up", 4],
-      ["Supreme Will", 2],
-      ["Terminus", 3],
-      ["Omniscience", 4],
-      ["Chalice of the Void", 4],
-      ["Lotus Petal", 4],
-      ["Teferi, Time Raveler", 2],
-      ["Ancient Tomb", 4],
-      ["City of Traitors", 4],
-      ["Flooded Strand", 4],
-      ["Karakas", 3],
-      ["Island", 5],
-      ["Mystic Sanctuary", 1],
-      ["Plains", 2]
-    ];
+  /* ==================== GLOBAL APP STATE ==================== */
+  let customPresets = loadJSON(LS_CUSTOM_PRESETS, []);
+  let matchLogs = loadJSON(LS_MATCH_LOGS, []);
+  let activePresetId = "main60";
+  let exportMode = "en";
 
-    const INITIAL_SIDE_LIST = [
-      ["Prismatic Ending", 3],
-      ["Containment Priest", 3],
-      ["Rest in Peace", 3],
-      ["Strict Proctor", 3],
-      ["Eidolon of Rhetoric", 3]
-    ];
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
 
-    // ==========================================
-    // 2. GAME STATE
-    // ==========================================
-    let mainDeckConfig = JSON.parse(JSON.stringify(INITIAL_MAIN_LIST));
-    let sideDeckConfig = JSON.parse(JSON.stringify(INITIAL_SIDE_LIST));
+  function getAllPresets() {
+    return [...PRESETS, ...customPresets];
+  }
+  function getActivePreset() {
+    return getAllPresets().find(p => p.id === activePresetId) || PRESETS[0];
+  }
 
-    let state = {
-      life: 20,
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[ch]));
+  }
+
+  /* ==================== TAB SWITCHING ==================== */
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + target));
+      if (target === "prob") renderProbTab();
+      if (target === "side") renderSideTab();
+      if (target === "ref") { renderExport(); renderRules(); renderMatchLogs(); }
+    });
+  });
+
+  function syncPresetSelectors() {
+    const all = getAllPresets();
+    for (const selId of ["sim-preset-select", "prob-preset-select"]) {
+      const sel = document.getElementById(selId);
+      sel.innerHTML = all.map(p => `<option value="${escapeHtml(p.id)}"${p.id === activePresetId ? " selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
+    }
+    const preset = getActivePreset();
+    const deck = buildDeckFromPreset(preset);
+    const st = deckStats(deck);
+    document.getElementById("hdr-preset").textContent = `構成: ${preset.name}`;
+    document.getElementById("hdr-counts").textContent = `土地${st.landsTotal} • 青${st.blue} • ピッチ${st.pitch}`;
+    document.getElementById("quick-deck-summary").textContent =
+      `構成: ${preset.name}（盃${st.chalice}・力線${st.leyline}・論争${(deck["Mystical Dispute"]||0)}・放逐${(deck["Consign to Memory"]||0)}・否認${(deck["Negate"]||0)}）`;
+  }
+
+  function applyPreset(id, startNew = false) {
+    activePresetId = id;
+    syncPresetSelectors();
+    renderProbTab();
+    renderSideTab();
+    if (startNew) {
+      document.querySelector('.tab-btn[data-tab="sim"]').click();
+      newGame();
+    } else {
+      showToast(`構成を「${getActivePreset().name}」へ切替ました`);
+    }
+  }
+
+  document.getElementById("sim-preset-select").addEventListener("change", e => applyPreset(e.target.value, true));
+  document.getElementById("prob-preset-select").addEventListener("change", e => applyPreset(e.target.value, false));
+
+  /* ==================== MODAL UTILITY ==================== */
+  function openModal({ title, bodyEl, buttons }) {
+    document.getElementById("modal-title").textContent = title;
+    const body = document.getElementById("modal-body");
+    body.innerHTML = "";
+    body.appendChild(bodyEl);
+    const footer = document.getElementById("modal-footer");
+    footer.innerHTML = "";
+    (buttons || []).forEach(b => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn " + (b.cls || "");
+      btn.textContent = b.label;
+      btn.disabled = !!b.disabled;
+      btn.addEventListener("click", () => b.onClick && b.onClick(btn));
+      if (b.id) btn.id = b.id;
+      footer.appendChild(btn);
+    });
+    document.getElementById("modal-backdrop").classList.add("open");
+  }
+  function closeModal() {
+    document.getElementById("modal-backdrop").classList.remove("open");
+  }
+  document.getElementById("modal-close").addEventListener("click", closeModal);
+  document.getElementById("modal-backdrop").addEventListener("click", e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  /* ==================== TAB 1: GOLDFISH SIMULATOR ==================== */
+  let uidSeq = 1;
+  let sim = null;
+  let undoStack = [];
+
+  function cloneState(s) {
+    return JSON.parse(JSON.stringify(s));
+  }
+  function pushUndo() {
+    if (!sim) return;
+    undoStack.push(cloneState(sim));
+    if (undoStack.length > 35) undoStack.shift();
+    document.getElementById("btn-undo").disabled = undoStack.length === 0;
+  }
+  function popUndo() {
+    if (undoStack.length === 0) return;
+    sim = undoStack.pop();
+    document.getElementById("btn-undo").disabled = undoStack.length === 0;
+    renderSim();
+  }
+
+  function createCardInstance(name) {
+    return { id: uidSeq++, name, tapped: false, counters: 0, isMdfcLandPlayed: false };
+  }
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function addLog(text, level = "") {
+    if (!sim) return;
+    const prefix = sim.phase === "mulligan" || sim.phase === "bottom" ? `M${sim.mullCount}` : `T${sim.turn}`;
+    sim.logs.unshift({ prefix, text, level });
+    if (sim.logs.length > 100) sim.logs.pop();
+  }
+
+  function getPlayOrder() {
+    return document.getElementById("btn-play").classList.contains("active") ? "play" : "draw";
+  }
+
+  document.getElementById("btn-play").addEventListener("click", () => {
+    document.getElementById("btn-play").classList.add("active");
+    document.getElementById("btn-draw").classList.remove("active");
+    newGame();
+  });
+  document.getElementById("btn-draw").addEventListener("click", () => {
+    document.getElementById("btn-draw").classList.add("active");
+    document.getElementById("btn-play").classList.remove("active");
+    newGame();
+  });
+
+  function newGame() {
+    undoStack = [];
+    document.getElementById("btn-undo").disabled = true;
+    const preset = getActivePreset();
+    const deckObj = buildDeckFromPreset(preset);
+    const lib = [];
+    for (const [name, q] of Object.entries(deckObj)) {
+      for (let i = 0; i < q; i++) lib.push(createCardInstance(name));
+    }
+    shuffle(lib);
+    const order = getPlayOrder();
+    sim = {
+      order,
       turn: 1,
-      mana: { W: 0, U: 0, C: 0 },
-      library: [],
+      life: 20,
+      mullCount: 0,
+      phase: "mulligan", // mulligan -> bottom -> playing
+      bottomSelected: [],
+      landDropUsed: 0,
+      mana: { U: 0, C: 0, B: 0 },
+      virtualHarbinger: false,
+      library: lib,
       hand: [],
-      battlefield: [],
-      graveyard: [],
+      bfPerm: [],
+      bfLand: [],
+      gy: [],
       exile: [],
-      selectedHandId: null,
-      mulliganCount: 0,
-      mulliganActive: false,
-      mulliganSelectedIds: [],
-      topRevealCount: 5,
-      searchFilter: "ALL",
-      activeZoneModal: null,
-      nextUid: 1
+      logs: []
+    };
+    drawRaw(7);
+    addLog(`新規ゲーム開始（${preset.name} / ${order === "play" ? "先手:残53枚" : "後攻:キープ後T1ドローで残52枚"}）`, "good");
+    renderSim();
+  }
+
+  function drawRaw(n) {
+    let count = 0;
+    for (let i = 0; i < n; i++) {
+      if (sim.library.length === 0) break;
+      sim.hand.push(sim.library.shift());
+      count++;
+    }
+    return count;
+  }
+
+  function doMulligan() {
+    pushUndo();
+    sim.mullCount += 1;
+    // return all hand cards to library
+    while (sim.hand.length) sim.library.push(sim.hand.pop());
+    shuffle(sim.library);
+    drawRaw(7);
+    sim.phase = "mulligan";
+    sim.bottomSelected = [];
+    addLog(`マリガン(${sim.mullCount}回目): 新しい7枚を引きました（キープ後 ${sim.mullCount}枚ボトム送り）`, "warn");
+    renderSim();
+  }
+
+  function doKeep() {
+    pushUndo();
+    if (sim.mullCount > 0 && sim.phase === "mulligan") {
+      sim.phase = "bottom";
+      sim.bottomSelected = [];
+      addLog(`キープ宣言: ライブラリーボトムへ送るカードを ${sim.mullCount} 枚選択してください`, "warn");
+      renderSim();
+      return;
+    }
+    finishPreGame();
+  }
+
+  function finishPreGame() {
+    sim.phase = "playing";
+    // Check Leyline of the Void in opening hand!
+    const leylines = sim.hand.filter(c => c.name === "Leyline of the Void");
+    if (leylines.length > 0) {
+      openLeylinePrompt(leylines);
+    } else {
+      startTurn1DrawIfOnDraw();
+    }
+    renderSim();
+  }
+
+  function openLeylinePrompt(leylines) {
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<p style="margin:0 0 10px;font-size:13px;">初手に《虚空の力線》が <strong>${leylines.length}枚</strong> あります。ゲーム開始前に0マナで戦場に出す枚数を選んでください。<br><span class="small-muted">※対Dimirは借り手対策で2枚置き、対緑入りは活性の力の2枚同時割ケアで1枚置きも検討。</span></p>`;
+    const buttons = [];
+    for (let k = leylines.length; k >= 1; k--) {
+      buttons.push({
+        label: `${k}枚を戦場へ置く`,
+        cls: k === leylines.length ? "violet" : "primary",
+        onClick: () => {
+          closeModal();
+          let moved = 0;
+          for (let i = sim.hand.length - 1; i >= 0 && moved < k; i--) {
+            if (sim.hand[i].name === "Leyline of the Void") {
+              sim.bfPerm.push(sim.hand.splice(i, 1)[0]);
+              moved++;
+            }
+          }
+          addLog(`0T目開始前: 《虚空の力線》×${moved} を戦場へ配置（暗黒物質1/2・月影1/1固定）`, "omni");
+          startTurn1DrawIfOnDraw();
+          renderSim();
+        }
+      });
+    }
+    buttons.push({
+      label: "置かない",
+      onClick: () => {
+        closeModal();
+        startTurn1DrawIfOnDraw();
+        renderSim();
+      }
+    });
+    openModal({ title: "虚空の力線 — ゲーム開始前配置", bodyEl: wrap, buttons });
+  }
+
+  function startTurn1DrawIfOnDraw() {
+    if (sim.order === "draw" && sim.turn === 1) {
+      const d = drawRaw(1);
+      if (d > 0) addLog(`後攻T1ドロー: 《${CARD_DB[sim.hand[sim.hand.length - 1].name].jp}》（残ライブラリー${sim.library.length}枚）`, "good");
+    } else {
+      addLog(`T1先手スタート（残ライブラリー${sim.library.length}枚）`, "good");
+    }
+  }
+
+  function hasHarbinger() {
+    return sim.virtualHarbinger || sim.bfPerm.some(c => c.name === "Harbinger of the Seas");
+  }
+  function hasOmniscience() {
+    return sim.bfPerm.some(c => c.name === "Omniscience");
+  }
+  function activeChaliceX1() {
+    return sim.bfPerm.some(c => c.name === "Chalice of the Void" && c.counters === 1);
+  }
+  function getLandsCount() {
+    return sim.bfLand.length;
+  }
+
+  function spendMana(uNeed, cNeed, genericNeed) {
+    // Deduct colored first, then generic from C -> U -> B
+    let { U, C, B } = sim.mana;
+    if (U < uNeed || C < cNeed) return false;
+    U -= uNeed; C -= cNeed;
+    let g = genericNeed;
+    const useC = Math.min(C, g); C -= useC; g -= useC;
+    const useU = Math.min(U, g); U -= useU; g -= useU;
+    const useB = Math.min(B, g); B -= useB; g -= useB;
+    if (g > 0) return false;
+    sim.mana = { U, C, B };
+    return true;
+  }
+
+  function addLogManaNote(costLabel, uNeed, cNeed, genNeed) {
+    const ok = spendMana(uNeed, cNeed, genNeed);
+    if (!ok) {
+      return ` [マナ不足警告: ${costLabel} — フリー進行]`;
+    }
+    return ` [${costLabel}消費]`;
+  }
+
+  function tapLand(landId) {
+    pushUndo();
+    const land = sim.bfLand.find(c => c.id === landId);
+    if (!land) return;
+    if (land.tapped) {
+      land.tapped = false;
+      addLog(`《${landDisplayJp(land)}》をアンタップ`);
+      renderSim();
+      return;
+    }
+    land.tapped = true;
+    const meta = CARD_DB[land.name];
+    const isIslandized = hasHarbinger() && !meta.isBasic && land.name !== "Sink into Stupor";
+    if (isIslandized) {
+      sim.mana.U += 1;
+      addLog(`《${landDisplayJp(land)}》(島化) タップ → +U（ダメ・自壊なし）`);
+    } else if (land.name === "Ancient Tomb") {
+      sim.mana.C += 2;
+      sim.life -= 2;
+      addLog(`《古えの墳墓》タップ → +CC, ライフ-2（残${sim.life}）`, "warn");
+    } else if (land.name === "City of Traitors") {
+      sim.mana.C += 2;
+      addLog(`《裏切り者の都》タップ → +CC`);
+    } else {
+      sim.mana.U += 1;
+      addLog(`《${landDisplayJp(land)}》タップ → +U`);
+    }
+    renderSim();
+  }
+
+  function landDisplayJp(c) {
+    if (c.name === "Sink into Stupor") return "眠りの泉 (Sink裏面)";
+    return CARD_DB[c.name].jp;
+  }
+
+  function playLandFromHand(cardId, mode = "normal") {
+    pushUndo();
+    const idx = sim.hand.findIndex(c => c.id === cardId);
+    if (idx === -1) return;
+    const card = sim.hand[idx];
+    const warnDrop = sim.landDropUsed >= 1 ? " [⚠ 土地権超過]" : "";
+    sim.landDropUsed += 1;
+
+    // Check City of Traitors self-sacrifice BEFORE adding new land
+    if (!hasHarbinger()) {
+      for (let i = sim.bfLand.length - 1; i >= 0; i--) {
+        if (sim.bfLand[i].name === "City of Traitors") {
+          const sac = sim.bfLand.splice(i, 1)[0];
+          sim.gy.push(sac);
+          addLog(`《裏切り者の都》誘発 → 他の土地セットにより生け贄（墓地へ）。ConsultのX計算が減少！`, "danger");
+        }
+      }
+    }
+
+    sim.hand.splice(idx, 1);
+    if (card.name === "Sink into Stupor") {
+      card.isMdfcLandPlayed = true;
+      if (mode === "untapped") {
+        sim.life -= 3;
+        card.tapped = false;
+        addLog(`《眠りの泉》(Sink裏面) アンタップイン: ライフ-3（残${sim.life}）${warnDrop}`, "warn");
+      } else {
+        card.tapped = true;
+        addLog(`《眠りの泉》(Sink裏面) タップイン${warnDrop}`);
+      }
+    } else {
+      card.tapped = false;
+      addLog(`土地セット: 《${CARD_DB[card.name].jp}》${warnDrop}`);
+    }
+    sim.bfLand.push(card);
+    renderSim();
+  }
+
+  function checkChaliceWarning(name, actionFn) {
+    const meta = CARD_DB[name];
+    if (activeChaliceX1() && meta.mv === 1 && !meta.isLand) {
+      const body = document.createElement("div");
+      body.innerHTML = `<p style="margin:0;">自分の戦場に <strong>《虚空の盃》X=1</strong> があります！<br>
+        <strong>《${meta.jp} / ${meta.en}》</strong> は印刷上のマナ総量(MV)が <strong>1</strong> のため、<br>
+        全知で無料詠唱しても<strong>自分の盃に打ち消されます</strong>。</p>
+        ${name === "Consign to Memory" ? '<p style="margin:8px 0 0;font-size:12px;color:#fcd34d;">※ただし複製{1}で生成したコピーは「唱えられていない」ため盃をすり抜けます。</p>' : ''}`;
+      openModal({
+        title: "⚠ 虚空の盃 X=1 衝突警告",
+        bodyEl: body,
+        buttons: [
+          { label: "キャンセル", cls: "primary", onClick: closeModal },
+          {
+            label: "それでも唱える(墓地へ / 検証用)", cls: "amber",
+            onClick: () => {
+              closeModal();
+              pushUndo();
+              addLog(`《${meta.jp}》→ 自分の《虚空の盃》X=1 により打ち消されました！`, "danger");
+              actionFn(true);
+            }
+          }
+        ]
+      });
+      return true;
+    }
+    return false;
+  }
+
+  function castCard(cardId, opt = "") {
+    const idx = sim.hand.findIndex(c => c.id === cardId);
+    if (idx === -1) return;
+    const card = sim.hand[idx];
+    const meta = CARD_DB[card.name];
+    const omni = hasOmniscience();
+
+    // Lórien Revealed islandcycling (bypasses Chalice!)
+    if (card.name === "Lórien Revealed" && opt === "cycle") {
+      pushUndo();
+      const note = addLogManaNote("{1}", 0, 0, 1);
+      sim.hand.splice(idx, 1);
+      sim.gy.push(card);
+      const islIdx = sim.library.findIndex(c => c.name === "Island");
+      if (islIdx >= 0) {
+        sim.hand.push(sim.library.splice(islIdx, 1)[0]);
+        shuffle(sim.library);
+        addLog(`《ロリアンの発見》島サイクリング(盃X=1貫通)${note} → 《島》を手札へ・シャッフル`, "good");
+      } else {
+        shuffle(sim.library);
+        addLog(`《ロリアンの発見》島サイクリング${note} → 山札に《島》なし`, "warn");
+      }
+      renderSim();
+      return;
+    }
+
+    // Check Chalice X=1 conflict first
+    if (checkChaliceWarning(card.name, () => {
+      const i = sim.hand.findIndex(c => c.id === cardId);
+      if (i >= 0) sim.gy.push(sim.hand.splice(i, 1)[0]);
+      renderSim();
+    })) return;
+
+    // Chalice X=1 / X=0 / X=2
+    if (card.name === "Chalice of the Void") {
+      const x = Number(opt || 1);
+      pushUndo();
+      const note = omni ? " [全知下※X=0以外も実マナ目安]" : addLogManaNote(`{${x*2}}`, 0, 0, x * 2);
+      sim.hand.splice(idx, 1);
+      card.counters = x;
+      sim.bfPerm.push(card);
+      addLog(`《虚空の盃》X=${x} で設置${note}`, "warn");
+      renderSim();
+      return;
+    }
+
+    // Lotus Petal
+    if (card.name === "Lotus Petal") {
+      pushUndo();
+      sim.hand.splice(idx, 1);
+      sim.bfPerm.push(card);
+      addLog(`《水蓮の花びら》を設置（MV0・盃X=1貫通）`);
+      renderSim();
+      return;
+    }
+
+    // Stock Up
+    if (card.name === "Stock Up") {
+      pushUndo();
+      const note = omni ? " [全知:無料詠唱]" : addLogManaNote("{2}{U}", 1, 0, 2);
+      sim.hand.splice(idx, 1);
+      sim.gy.push(card);
+      addLog(`《食糧補充》詠唱${note} → 上5枚から2枚手札`, omni ? "omni" : "good");
+      openTopPickModal({
+        title: "《食糧補充 / Stock Up》— 上5枚から2枚を手札へ",
+        count: 5, maxPick: 2, randomBottom: false,
+        noteText: "選んだカードを手札へ加え、残りをライブラリーの下へ送ります。"
+      });
+      renderSim();
+      return;
+    }
+
+    // Consult the Star Charts
+    if (card.name === "Consult the Star Charts") {
+      const kicked = opt === "kicked";
+      const x = getLandsCount();
+      if (x === 0) {
+        showToast("戦場に土地が0枚のため、X=0（0枚見る）です");
+      }
+      pushUndo();
+      let note = "";
+      if (omni) {
+        if (kicked) {
+          note = " [全知: 本体無料 ＋ キッカー実マナ" + addLogManaNote("{1}{U}", 1, 0, 1).trim() + "]";
+        } else {
+          note = " [全知: 本体無料(キッカーなし)]";
+        }
+      } else {
+        note = kicked ? addLogManaNote("{2}{U}{U}", 2, 0, 2) : addLogManaNote("{1}{U}", 1, 0, 1);
+      }
+      sim.hand.splice(idx, 1);
+      sim.gy.push(card);
+      addLog(`《星間航路の助言》${kicked ? "(キッカー)" : "(通常)"} X=${x}枚${note}`, kicked ? "omni" : "good");
+      openTopPickModal({
+        title: `《星間航路の助言》${kicked ? "キッカー" : "通常"} — 上${x}枚から${kicked ? 2 : 1}枚`,
+        count: x, maxPick: kicked ? 2 : 1, randomBottom: true,
+        noteText: `現在の戦場の土地数 X=${x}。${kicked ? "全知下でもキッカー{1}{U}は実マナ必須。" : ""}残りは無作為の順で下へ。`
+      });
+      renderSim();
+      return;
+    }
+
+    // Lórien Revealed hardcast
+    if (card.name === "Lórien Revealed") {
+      pushUndo();
+      const note = omni ? " [全知:無料]" : addLogManaNote("{3}{U}{U}", 2, 0, 3);
+      sim.hand.splice(idx, 1);
+      sim.gy.push(card);
+      const d = drawRaw(3);
+      addLog(`《ロリアンの発見》素撃ち${note} → ${d}枚ドロー`, "good");
+      renderSim();
+      return;
+    }
+
+    // Show and Tell
+    if (card.name === "Show and Tell") {
+      pushUndo();
+      const note = omni ? " [全知:無料]" : addLogManaNote("{2}{U}", 1, 0, 2);
+      sim.hand.splice(idx, 1);
+      sim.gy.push(card);
+      addLog(`《実物提示教育》詠唱${note}！戦場に出すパーマネント1枚を選択`, omni ? "omni" : "good");
+      openShowAndTellModal();
+      renderSim();
+      return;
+    }
+
+    // Pitch spells
+    if (meta.isPitch && opt === "pitch") {
+      const otherBlues = sim.hand.filter(c => c.id !== card.id && CARD_DB[c.name].isBlue);
+      if (otherBlues.length === 0) {
+        showToast("手札に追放できる他の青いカードがありません！");
+        return;
+      }
+      openPitchModal(card, otherBlues);
+      return;
+    }
+
+    // Mystical Dispute discounted
+    if (card.name === "Mystical Dispute" && opt === "blue1") {
+      pushUndo();
+      const note = omni ? " [全知:無料]" : addLogManaNote("{U}(軽減・MV3)", 1, 0, 0);
+      sim.hand.splice(idx, 1);
+      sim.gy.push(card);
+      addLog(`《神秘の論争》青対象{U}詠唱${note}（印刷MV=3のため盃X=1貫通）`, "good");
+      renderSim();
+      return;
+    }
+
+    // Generic cast (Permanent vs Instant/Sorcery)
+    pushUndo();
+    const note = omni ? " [全知:無料]" : (meta.cost ? ` [${meta.cost}]` : "");
+    sim.hand.splice(idx, 1);
+    if (meta.isPermanent) {
+      sim.bfPerm.push(card);
+      addLog(`《${meta.jp}》を戦場へ${note}`, card.name === "Omniscience" ? "omni" : "good");
+      if (card.name === "Atraxa, Grand Unifier") openAtraxaModal();
+      if (card.name === "Emrakul, the Aeons Torn") addLog(`《エムラクール》唱えた時誘発: 追加ターン獲得！`, "omni");
+    } else {
+      sim.gy.push(card);
+      addLog(`《${meta.jp}》を詠唱${note}（墓地へ）`);
+    }
+    renderSim();
+  }
+
+  function openTopPickModal({ title, count, maxPick, randomBottom, noteText }) {
+    const shown = sim.library.splice(0, Math.min(count, sim.library.length));
+    const selected = new Set();
+    const body = document.createElement("div");
+    body.innerHTML = `<p class="small-muted" style="margin:0 0 10px;">${escapeHtml(noteText)}</p>`;
+    const grid = document.createElement("div");
+    grid.className = "cards-row";
+
+    function renderGrid() {
+      grid.innerHTML = "";
+      if (shown.length === 0) {
+        grid.innerHTML = `<span class="empty-hint">見るカードが0枚です。</span>`;
+        return;
+      }
+      shown.forEach(c => {
+        const m = CARD_DB[c.name];
+        const el = document.createElement("div");
+        el.className = `mtg-card ${m.color === "C" ? "color-c" : m.color === "B" ? "color-b" : m.color === "M" ? "color-m" : ""} ${selected.has(c.id) ? "selected" : ""}`;
+        el.style.cursor = "pointer";
+        el.innerHTML = `
+          <div class="mtg-card-top">
+            <div><div class="mtg-name-jp">${escapeHtml(m.jp)}</div><div class="mtg-name-en">${escapeHtml(m.en)}</div></div>
+            <span class="mtg-cost">${escapeHtml(m.cost || "Land")}</span>
+          </div>
+          <div class="mtg-type"><span class="badge">${escapeHtml(m.type)}</span></div>
+          <div class="mtg-note">${selected.has(c.id) ? "✓ 手札へ加える" : "クリックで選択"}</div>`;
+        el.addEventListener("click", () => {
+          if (selected.has(c.id)) selected.delete(c.id);
+          else if (selected.size < maxPick) selected.add(c.id);
+          else showToast(`最大 ${maxPick} 枚まで選択できます`);
+          renderGrid();
+          const btn = document.getElementById("modal-confirm-pick");
+          if (btn) btn.textContent = `決定 (${selected.size}/${maxPick}枚を手札へ)`;
+        });
+        grid.appendChild(el);
+      });
+    }
+    renderGrid();
+    body.appendChild(grid);
+
+    openModal({
+      title,
+      bodyEl: body,
+      buttons: [{
+        id: "modal-confirm-pick",
+        label: `決定 (0/${maxPick}枚を手札へ)`,
+        cls: "primary",
+        onClick: () => {
+          const picked = [];
+          const rest = [];
+          shown.forEach(c => (selected.has(c.id) ? picked : rest).push(c));
+          if (randomBottom) shuffle(rest);
+          picked.forEach(c => sim.hand.push(c));
+          rest.forEach(c => sim.library.push(c));
+          addLog(`→ 手札へ: ${picked.length ? picked.map(c => CARD_DB[c.name].jp).join(" / ") : "なし"}（残り${rest.length}枚をボトムへ）`, "good");
+          closeModal();
+          renderSim();
+        }
+      }]
+    });
+  }
+
+  function openShowAndTellModal() {
+    const candidates = sim.hand.filter(c => {
+      const m = CARD_DB[c.name];
+      return m.isPermanent || m.isLand || m.isMDFCLand;
+    });
+    const body = document.createElement("div");
+    body.innerHTML = `<p class="small-muted" style="margin:0 0 10px;">《実物提示教育》解決: 手札から場に出すパーマネント/土地を1枚選んでください。</p>`;
+    const grid = document.createElement("div");
+    grid.className = "cards-row";
+    if (candidates.length === 0) {
+      grid.innerHTML = `<span class="empty-hint">出せるパーマネントが手札にありません。</span>`;
+    } else {
+      candidates.forEach(c => {
+        const m = CARD_DB[c.name];
+        const el = document.createElement("div");
+        el.className = `mtg-card ${m.color === "C" ? "color-c" : m.color === "B" ? "color-b" : m.color === "M" ? "color-m" : ""}`;
+        el.style.cursor = "pointer";
+        el.innerHTML = `
+          <div class="mtg-card-top">
+            <div><div class="mtg-name-jp">${escapeHtml(m.jp)}</div><div class="mtg-name-en">${escapeHtml(m.en)}</div></div>
+            <span class="mtg-cost">${escapeHtml(m.cost || "Land")}</span>
+          </div>
+          <div class="mtg-type">${escapeHtml(m.typeJp)}</div>
+          <div class="mtg-note">${escapeHtml(m.note)}</div>`;
+        el.addEventListener("click", () => {
+          const i = sim.hand.findIndex(x => x.id === c.id);
+          if (i >= 0) sim.hand.splice(i, 1);
+          closeModal();
+          if (m.isLand || c.name === "Sink into Stupor") {
+            c.tapped = false;
+            c.isMdfcLandPlayed = c.name === "Sink into Stupor";
+            sim.bfLand.push(c);
+            addLog(`《実物提示教育》→ 《${m.jp}》を場へ（土地）`);
+          } else {
+            sim.bfPerm.push(c);
+            addLog(`《実物提示教育》→ 《${m.jp}》を着地！`, c.name === "Omniscience" || c.name === "Atraxa, Grand Unifier" ? "omni" : "good");
+            if (c.name === "Atraxa, Grand Unifier") {
+              openAtraxaModal();
+              return;
+            }
+            if (c.name === "Emrakul, the Aeons Torn") {
+              addLog(`※実物提示教育経由のためエムラクールのキャスト誘発（追加ターン）はなし`, "warn");
+            }
+          }
+          renderSim();
+        });
+        grid.appendChild(el);
+      });
+    }
+    body.appendChild(grid);
+    openModal({
+      title: "《実物提示教育 / Show and Tell》解決",
+      bodyEl: body,
+      buttons: [{ label: "出さない", onClick: () => { closeModal(); renderSim(); } }]
+    });
+  }
+
+  function openAtraxaModal() {
+    const shown = sim.library.splice(0, Math.min(10, sim.library.length));
+    const groups = {};
+    shown.forEach(c => {
+      // CR 712.8a: Sink into Stupor is Instant in library!
+      const t = CARD_DB[c.name].type;
+      if (!groups[t]) groups[t] = [];
+      groups[t].push(c);
+    });
+    const typeOrder = ["Artifact", "Creature", "Enchantment", "Instant", "Sorcery", "Land"];
+    const chosenByType = {};
+
+    const body = document.createElement("div");
+    body.innerHTML = `<p class="small-muted" style="margin:0 0 10px;">
+      上<strong>${shown.length}枚</strong>を公開。<strong>カードタイプごとに最大1枚</strong>を手札へ加えます。
+      ※CR 712.8aにより《昏迷への没入 / Sink into Stupor》は<strong>Instant（表面）</strong>として分類されています。
+    </p>`;
+    const wrap = document.createElement("div");
+
+    function renderGroups() {
+      wrap.innerHTML = "";
+      typeOrder.forEach(t => {
+        const list = groups[t];
+        if (!list || !list.length) return;
+        const sec = document.createElement("div");
+        sec.className = "type-group";
+        sec.innerHTML = `<div class="type-group-head">${t}（${list.length}枚）${chosenByType[t] ? '<span class="badge emerald">選択済</span>' : '<span class="badge">未選択</span>'}</div>`;
+        const row = document.createElement("div");
+        row.className = "cards-row";
+        list.forEach(c => {
+          const m = CARD_DB[c.name];
+          const isSel = chosenByType[t] === c.id;
+          const el = document.createElement("div");
+          el.className = `mtg-card ${m.color === "C" ? "color-c" : m.color === "B" ? "color-b" : m.color === "M" ? "color-m" : ""} ${isSel ? "selected" : ""}`;
+          el.style.cursor = "pointer";
+          el.style.width = "162px";
+          el.innerHTML = `
+            <div class="mtg-card-top">
+              <div><div class="mtg-name-jp">${escapeHtml(m.jp)}</div><div class="mtg-name-en">${escapeHtml(m.en)}</div></div>
+              <span class="mtg-cost">${escapeHtml(m.cost || "Land")}</span>
+            </div>
+            <div class="mtg-note">${c.name === "Sink into Stupor" ? "CR 712.8a: Instant枠" : escapeHtml(m.typeJp)}</div>`;
+          el.addEventListener("click", () => {
+            if (chosenByType[t] === c.id) delete chosenByType[t];
+            else chosenByType[t] = c.id;
+            renderGroups();
+            const cnt = Object.keys(chosenByType).length;
+            const b = document.getElementById("modal-atraxa-ok");
+            if (b) b.textContent = `決定 (${cnt}タイプ / ${cnt}枚を手札へ)`;
+          });
+          row.appendChild(el);
+        });
+        sec.appendChild(row);
+        wrap.appendChild(sec);
+      });
+    }
+    renderGroups();
+    body.appendChild(wrap);
+
+    openModal({
+      title: "《偉大なる統一者、アトラクサ》ETB — 上10枚公開",
+      bodyEl: body,
+      buttons: [{
+        id: "modal-atraxa-ok",
+        label: "決定 (0枚を手札へ)",
+        cls: "violet",
+        onClick: () => {
+          const pickedIds = new Set(Object.values(chosenByType));
+          const picked = [];
+          const rest = [];
+          shown.forEach(c => (pickedIds.has(c.id) ? picked : rest).push(c));
+          shuffle(rest);
+          picked.forEach(c => sim.hand.push(c));
+          rest.forEach(c => sim.library.push(c));
+          addLog(`《アトラクサ》ETB → ${picked.length}枚手札（${picked.map(c => CARD_DB[c.name].jp).join(" / ") || "なし"}）、残り${rest.length}枚をランダムで底へ`, "omni");
+          closeModal();
+          renderSim();
+        }
+      }]
+    });
+  }
+
+  function openPitchModal(spellCard, blueChoices) {
+    const meta = CARD_DB[spellCard.name];
+    const body = document.createElement("div");
+    body.innerHTML = `<p style="margin:0 0 10px;">《${meta.jp}》をピッチ詠唱するため、追放する青いカードを1枚選んでください。${spellCard.name === "Force of Will" ? "（ライフ-1）" : ""}</p>`;
+    const row = document.createElement("div");
+    row.className = "cards-row";
+    blueChoices.forEach(c => {
+      const m = CARD_DB[c.name];
+      const el = document.createElement("div");
+      el.className = "mtg-card";
+      el.style.cursor = "pointer";
+      el.innerHTML = `<div class="mtg-name-jp">${escapeHtml(m.jp)}</div><div class="mtg-name-en">${escapeHtml(m.en)}</div><div class="mtg-note">クリックで追放</div>`;
+      el.addEventListener("click", () => {
+        closeModal();
+        pushUndo();
+        const si = sim.hand.findIndex(x => x.id === spellCard.id);
+        if (si >= 0) {
+          const sc = sim.hand.splice(si, 1)[0];
+          sim.gy.push(sc);
+        }
+        const bi = sim.hand.findIndex(x => x.id === c.id);
+        if (bi >= 0) sim.exile.push(sim.hand.splice(bi, 1)[0]);
+        if (spellCard.name === "Force of Will") sim.life -= 1;
+        addLog(`《${meta.jp}》ピッチ詠唱（《${m.jp}》追放${spellCard.name === "Force of Will" ? ", ライフ-1" : ""}）`, "good");
+        renderSim();
+      });
+      row.appendChild(el);
+    });
+    body.appendChild(row);
+    openModal({ title: `《${meta.jp}》ピッチコスト選択`, bodyEl: body, buttons: [{ label: "キャンセル", onClick: closeModal }] });
+  }
+
+  function renderSim() {
+    if (!sim) return;
+    document.getElementById("st-turn").textContent = `T${sim.turn} ${sim.order === "play" ? "先手" : "後攻"}`;
+    document.getElementById("st-life").textContent = sim.life;
+    document.getElementById("st-lib").textContent = sim.library.length;
+    document.getElementById("st-land-count-info").textContent = `場土地: ${getLandsCount()}`;
+    document.getElementById("st-land-drop").textContent = `${sim.landDropUsed}/1 • M${sim.mullCount}`;
+    document.getElementById("mp-u").textContent = `U:${sim.mana.U}`;
+    document.getElementById("mp-c").textContent = `C:${sim.mana.C}`;
+    document.getElementById("mp-b").textContent = `B:${sim.mana.B}`;
+    document.getElementById("harbinger-tag").style.display = hasHarbinger() ? "inline" : "none";
+
+    const phaseEl = document.getElementById("st-phase");
+    const btnKeep = document.getElementById("btn-keep");
+    const btnMull = document.getElementById("btn-mulligan");
+    const handBox = document.getElementById("hand-zone-box");
+    const bannerArea = document.getElementById("sim-banner-area");
+    bannerArea.innerHTML = "";
+
+    if (sim.phase === "mulligan") {
+      phaseEl.textContent = "マリガン中";
+      phaseEl.className = "badge amber";
+      btnKeep.style.display = "inline-flex";
+      btnKeep.textContent = sim.mullCount > 0 ? `キープ (${sim.mullCount}枚底送り)` : "この手札をキープ";
+      btnMull.style.display = "inline-flex";
+      handBox.classList.add("highlight-mull");
+      bannerArea.innerHTML = `<div class="banner amber"><strong>ロンドンマリガン確認中：</strong>初手7枚を確認して「キープ」または「マリガン (-1)」を押してください。${sim.order === "draw" ? "（後攻はキープ後にT1ドローで残52枚になります）" : ""}</div>`;
+    } else if (sim.phase === "bottom") {
+      phaseEl.textContent = `ボトム選択 (${sim.bottomSelected.length}/${sim.mullCount})`;
+      phaseEl.className = "badge amber";
+      btnKeep.style.display = "none";
+      btnMull.style.display = "none";
+      handBox.classList.add("highlight-mull");
+      const b = document.createElement("div");
+      b.className = "banner amber";
+      b.innerHTML = `<span><strong>ライブラリーの底へ送るカードを ${sim.mullCount} 枚クリック</strong>してください（選択中: ${sim.bottomSelected.length}/${sim.mullCount}）</span>`;
+      const okBtn = document.createElement("button");
+      okBtn.className = "btn sm emerald";
+      okBtn.textContent = "ボトム送り確定";
+      okBtn.disabled = sim.bottomSelected.length !== sim.mullCount;
+      okBtn.addEventListener("click", () => {
+        pushUndo();
+        sim.bottomSelected.forEach(id => {
+          const idx = sim.hand.findIndex(c => c.id === id);
+          if (idx >= 0) sim.library.push(sim.hand.splice(idx, 1)[0]);
+        });
+        addLog(`ロンドンマリガン: ${sim.mullCount}枚をボトムへ送りました`);
+        sim.bottomSelected = [];
+        finishPreGame();
+      });
+      b.appendChild(okBtn);
+      bannerArea.appendChild(b);
+    } else {
+      phaseEl.textContent = "プレイ中";
+      phaseEl.className = "badge emerald";
+      btnKeep.style.display = "none";
+      btnMull.style.display = "none";
+      handBox.classList.remove("highlight-mull");
+    }
+
+    // Flags
+    const flagsEl = document.getElementById("st-flags");
+    const flags = [];
+    if (activeChaliceX1()) flags.push('<span class="badge amber">盃 X=1</span>');
+    if (hasOmniscience()) flags.push('<span class="badge violet">全知稼働中</span>');
+    if (hasHarbinger()) flags.push('<span class="badge blue">島化(海の先駆け)</span>');
+    if (sim.bfPerm.some(c => c.name === "Leyline of the Void")) flags.push('<span class="badge violet">力線稼働中</span>');
+    flagsEl.innerHTML = flags.length ? flags.join("") : '<span class="badge">通常</span>';
+    document.getElementById("st-lock-pill").className =
+      "stat-pill" + (hasOmniscience() ? " active-omni" : activeChaliceX1() ? " active-alert" : "");
+
+    // Battlefield Non-land
+    const permEl = document.getElementById("zone-bf-perm");
+    document.getElementById("cnt-bf-perm").textContent = sim.bfPerm.length;
+    if (sim.bfPerm.length === 0) {
+      permEl.innerHTML = `<span class="empty-hint">まだパーマネントはありません。</span>`;
+    } else {
+      permEl.innerHTML = "";
+      sim.bfPerm.forEach(c => {
+        const m = CARD_DB[c.name];
+        const cardEl = document.createElement("div");
+        cardEl.className = `mtg-card ${m.color === "C" ? "color-c" : m.color === "B" ? "color-b" : m.color === "M" ? "color-m" : ""}`;
+        let extra = "";
+        if (c.name === "Chalice of the Void") extra = `<span class="badge amber">X=${c.counters}</span>`;
+        if (c.name === "Omniscience") extra = `<span class="badge violet">手札無料</span>`;
+        cardEl.innerHTML = `
+          <div class="mtg-card-top">
+            <div><div class="mtg-name-jp">${escapeHtml(m.jp)}</div><div class="mtg-name-en">${escapeHtml(m.en)}</div></div>
+            ${extra || `<span class="mtg-cost">${escapeHtml(m.cost)}</span>`}
+          </div>
+          <div class="mtg-type">${escapeHtml(m.typeJp)}</div>
+          <div class="mtg-actions"></div>`;
+        const act = cardEl.querySelector(".mtg-actions");
+        if (c.name === "Lotus Petal") {
+          const bU = mkBtn("+U生け贄", "primary", () => { pushUndo(); removeToGy(c.id); sim.mana.U += 1; addLog("《水蓮の花びら》生け贄 → +U"); renderSim(); });
+          const bB = mkBtn("+B生け贄", "", () => { pushUndo(); removeToGy(c.id); sim.mana.B += 1; addLog("《水蓮の花びら》生け贄 → +B"); renderSim(); });
+          act.append(bU, bB);
+        }
+        if (c.name === "Chalice of the Void") {
+          act.append(
+            mkBtn("X-1", "", () => { pushUndo(); c.counters = Math.max(0, c.counters - 1); renderSim(); }),
+            mkBtn("X+1", "", () => { pushUndo(); c.counters += 1; renderSim(); })
+          );
+        }
+        if (c.name === "Atraxa, Grand Unifier") {
+          act.append(mkBtn("ETB上10枚", "violet", () => { pushUndo(); openAtraxaModal(); }));
+        }
+        act.append(mkBtn("墓地", "", () => { pushUndo(); removeToGy(c.id); addLog(`《${m.jp}》を墓地へ`); renderSim(); }));
+        permEl.appendChild(cardEl);
+      });
+    }
+
+    // Battlefield Lands
+    const landEl = document.getElementById("zone-bf-land");
+    document.getElementById("cnt-bf-land").textContent = sim.bfLand.length;
+    if (sim.bfLand.length === 0) {
+      landEl.innerHTML = `<span class="empty-hint">土地セット待ち。</span>`;
+    } else {
+      landEl.innerHTML = "";
+      sim.bfLand.forEach(c => {
+        const m = CARD_DB[c.name];
+        const isIslandized = hasHarbinger() && !m.isBasic && c.name !== "Sink into Stupor";
+        const cardEl = document.createElement("div");
+        cardEl.className = `mtg-card land ${m.isSol && !isIslandized ? "colorless" : ""} ${c.tapped ? "tapped" : ""}`;
+        cardEl.style.cursor = "pointer";
+        const prod = isIslandized ? "島化:{U}" : (c.name === "Ancient Tomb" ? "{C}{C}(-2点)" : c.name === "City of Traitors" ? "{C}{C}(自壊注意)" : "{U}");
+        cardEl.innerHTML = `
+          <div class="mtg-card-top">
+            <div><div class="mtg-name-jp">${escapeHtml(landDisplayJp(c))}</div><div class="mtg-name-en">${escapeHtml(prod)}</div></div>
+            <span class="badge">${c.tapped ? "T" : "起"}</span>
+          </div>
+          <div class="mtg-actions"></div>`;
+        cardEl.addEventListener("click", e => {
+          if (e.target.tagName === "BUTTON") return;
+          tapLand(c.id);
+        });
+        const act = cardEl.querySelector(".mtg-actions");
+        if (c.name === "Otawara, Soaring City") {
+          act.append(mkBtn("手札戻", "", () => {
+            pushUndo();
+            const i = sim.bfLand.findIndex(x => x.id === c.id);
+            if (i >= 0) sim.hand.push(sim.bfLand.splice(i, 1)[0]);
+            renderSim();
+          }));
+        }
+        landEl.appendChild(cardEl);
+      });
+    }
+
+    // Hand
+    const handEl = document.getElementById("zone-hand");
+    document.getElementById("cnt-hand").textContent = sim.hand.length;
+    if (sim.hand.length === 0) {
+      handEl.innerHTML = `<span class="empty-hint">手札0枚。</span>`;
+    } else {
+      handEl.innerHTML = "";
+      sim.hand.forEach(c => {
+        const m = CARD_DB[c.name];
+        const isBotSel = sim.bottomSelected.includes(c.id);
+        const chaliceWarn = activeChaliceX1() && m.mv === 1 && !m.isLand;
+        const cardEl = document.createElement("div");
+        cardEl.className = `mtg-card ${m.color === "C" ? "color-c" : m.color === "B" ? "color-b" : m.color === "M" ? "color-m" : ""} ${isBotSel ? "selected" : ""} ${chaliceWarn ? "warn-chalice" : ""}`;
+        cardEl.innerHTML = `
+          <div>
+            <div class="mtg-card-top">
+              <div><div class="mtg-name-jp">${escapeHtml(m.jp)}</div><div class="mtg-name-en">${escapeHtml(m.en)}</div></div>
+              <span class="mtg-cost">${escapeHtml(m.cost || "Land")}</span>
+            </div>
+            <div class="mtg-type">
+              <span>${escapeHtml(m.typeJp)}</span>
+              ${m.isBlue ? '<span class="badge blue" style="padding:1px 4px;font-size:9.5px;">青</span>' : ''}
+              ${chaliceWarn ? '<span class="badge amber" style="padding:1px 4px;font-size:9.5px;">⚠盃衝突</span>' : ''}
+            </div>
+          </div>
+          <div class="mtg-actions"></div>`;
+
+        if (sim.phase === "bottom") {
+          cardEl.style.cursor = "pointer";
+          cardEl.addEventListener("click", () => {
+            const pos = sim.bottomSelected.indexOf(c.id);
+            if (pos >= 0) sim.bottomSelected.splice(pos, 1);
+            else if (sim.bottomSelected.length < sim.mullCount) sim.bottomSelected.push(c.id);
+            else showToast(`ボトムへ送るのは ${sim.mullCount} 枚までです`);
+            renderSim();
+          });
+        } else if (sim.phase === "playing") {
+          const act = cardEl.querySelector(".mtg-actions");
+          if (m.isLand) {
+            act.append(mkBtn("土地セット", "primary", () => playLandFromHand(c.id)));
+            if (c.name === "Otawara, Soaring City") {
+              act.append(mkBtn("魂力バウンス", "", () => {
+                pushUndo();
+                const i = sim.hand.findIndex(x => x.id === c.id);
+                if (i >= 0) sim.gy.push(sim.hand.splice(i, 1)[0]);
+                addLog("《大田原》魂力起動（起動型能力: テフェリー/盃X=1/打ち消し貫通）", "good");
+                renderSim();
+              }));
+            }
+          } else if (c.name === "Sink into Stupor") {
+            act.append(
+              mkBtn("土地(3点)", "primary", () => playLandFromHand(c.id, "untapped")),
+              mkBtn("タップ置", "", () => playLandFromHand(c.id, "tapped")),
+              mkBtn("唱(1UU)", "", () => castCard(c.id))
+            );
+          } else if (c.name === "Chalice of the Void") {
+            act.append(
+              mkBtn("X=1(2)", "amber", () => castCard(c.id, "1")),
+              mkBtn("X=0", "", () => castCard(c.id, "0")),
+              mkBtn("X=2(4)", "", () => castCard(c.id, "2"))
+            );
+          } else if (c.name === "Consult the Star Charts") {
+            const x = getLandsCount();
+            act.append(
+              mkBtn(`通常 X=${x}`, "primary", () => castCard(c.id, "normal")),
+              mkBtn(`蹴 X=${x}`, "violet", () => castCard(c.id, "kicked"))
+            );
+          } else if (c.name === "Lórien Revealed") {
+            act.append(
+              mkBtn("島サイクリング(1)", "primary", () => castCard(c.id, "cycle")),
+              mkBtn("3ドロー", "", () => castCard(c.id, "cast"))
+            );
+          } else if (c.name === "Show and Tell" || c.name === "Stock Up") {
+            act.append(mkBtn(hasOmniscience() ? "無料詠唱" : "唱える(2U)", hasOmniscience() ? "violet" : "primary", () => castCard(c.id)));
+          } else if (c.name === "Mystical Dispute") {
+            act.append(
+              mkBtn("青へ{U}", "primary", () => castCard(c.id, "blue1")),
+              mkBtn("素撃ち", "", () => castCard(c.id))
+            );
+          } else if (m.isPitch) {
+            act.append(
+              mkBtn("ピッチ詠唱", "primary", () => castCard(c.id, "pitch")),
+              mkBtn("素撃ち", "", () => castCard(c.id))
+            );
+          } else if (c.name === "Lotus Petal") {
+            act.append(mkBtn("設置(0)", "primary", () => castCard(c.id)));
+          } else {
+            act.append(mkBtn(hasOmniscience() && !m.isLand ? "無料詠唱" : "プレイ/詠唱", hasOmniscience() ? "violet" : "primary", () => castCard(c.id)));
+          }
+          act.append(mkBtn("墓地", "", () => {
+            pushUndo();
+            const i = sim.hand.findIndex(x => x.id === c.id);
+            if (i >= 0) sim.gy.push(sim.hand.splice(i, 1)[0]);
+            addLog(`《${m.jp}》を手札から墓地へ`);
+            renderSim();
+          }));
+        }
+        handEl.appendChild(cardEl);
+      });
+    }
+
+    // GY / Exile
+    document.getElementById("cnt-gy").textContent = sim.gy.length;
+    document.getElementById("zone-gy").innerHTML = sim.gy.length
+      ? sim.gy.map(c => `<span class="mini-chip">${escapeHtml(CARD_DB[c.name].jp)}</span>`).join("")
+      : `<span class="empty-hint">空</span>`;
+
+    document.getElementById("cnt-exile").textContent = sim.exile.length;
+    document.getElementById("zone-exile").innerHTML = sim.exile.length
+      ? sim.exile.map(c => `<span class="mini-chip">${escapeHtml(CARD_DB[c.name].jp)}</span>`).join("")
+      : `<span class="empty-hint">空</span>`;
+
+    // Log
+    document.getElementById("sim-log").innerHTML = sim.logs.map(l =>
+      `<div class="log-entry ${l.level}"><span class="log-turn">[${escapeHtml(l.prefix)}]</span>${escapeHtml(l.text)}</div>`
+    ).join("");
+  }
+
+  function mkBtn(label, cls, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn xs " + (cls || "");
+    b.textContent = label;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function removeToGy(id) {
+    const i = sim.bfPerm.findIndex(c => c.id === id);
+    if (i >= 0) sim.gy.push(sim.bfPerm.splice(i, 1)[0]);
+  }
+
+  // Simulator toolbar buttons
+  document.getElementById("btn-new-game").addEventListener("click", newGame);
+  document.getElementById("btn-mulligan").addEventListener("click", doMulligan);
+  document.getElementById("btn-keep").addEventListener("click", doKeep);
+  document.getElementById("btn-undo").addEventListener("click", popUndo);
+  document.getElementById("btn-draw-card").addEventListener("click", () => {
+    pushUndo();
+    const d = drawRaw(1);
+    if (d) addLog(`ドロー: 《${CARD_DB[sim.hand[sim.hand.length - 1].name].jp}》（残${sim.library.length}枚）`);
+    else addLog("ライブラリーが0枚です！", "danger");
+    renderSim();
+  });
+  document.getElementById("btn-next-turn").addEventListener("click", () => {
+    pushUndo();
+    sim.turn += 1;
+    sim.landDropUsed = 0;
+    sim.mana = { U: 0, C: 0, B: 0 };
+    sim.bfLand.forEach(l => l.tapped = false);
+    const d = drawRaw(1);
+    addLog(`=== ターン${sim.turn} 開始 === 全土地アンタップ・ドロー${d ? `: 《${CARD_DB[sim.hand[sim.hand.length - 1].name].jp}》` : "(山札0)"}`, "good");
+    renderSim();
+  });
+  document.getElementById("btn-untap-all").addEventListener("click", () => {
+    pushUndo(); sim.bfLand.forEach(l => l.tapped = false); renderSim();
+  });
+  document.getElementById("btn-life-minus").addEventListener("click", () => { pushUndo(); sim.life -= 1; renderSim(); });
+  document.getElementById("btn-life-plus").addEventListener("click", () => { pushUndo(); sim.life += 1; renderSim(); });
+  document.getElementById("btn-add-u").addEventListener("click", () => { sim.mana.U += 1; renderSim(); });
+  document.getElementById("btn-add-c").addEventListener("click", () => { sim.mana.C += 1; renderSim(); });
+  document.getElementById("btn-clr-mana").addEventListener("click", () => { sim.mana = { U: 0, C: 0, B: 0 }; renderSim(); });
+  document.getElementById("btn-clear-log").addEventListener("click", () => { sim.logs = []; renderSim(); });
+  document.getElementById("btn-gy-clear").addEventListener("click", () => {
+    pushUndo();
+    while (sim.gy.length) sim.exile.push(sim.gy.pop());
+    addLog("墓地を全て追放");
+    renderSim();
+  });
+  document.getElementById("btn-shuffle-lib").addEventListener("click", () => {
+    shuffle(sim.library); addLog("ライブラリーをシャッフル"); renderSim();
+  });
+  document.getElementById("btn-search-island").addEventListener("click", () => {
+    pushUndo();
+    const idx = sim.library.findIndex(c => c.name === "Island");
+    if (idx >= 0) {
+      sim.hand.push(sim.library.splice(idx, 1)[0]);
+      shuffle(sim.library);
+      addLog("山札から《島》を手札へサーチ・シャッフル", "good");
+    } else showToast("山札に《島》が残っていません");
+    renderSim();
+  });
+  document.getElementById("btn-toggle-harbinger").addEventListener("click", () => {
+    sim.virtualHarbinger = !sim.virtualHarbinger;
+    addLog(`仮想《海の先駆け》: ${sim.virtualHarbinger ? "ON（非基本土地が島化）" : "OFF"}`, "warn");
+    renderSim();
+  });
+  document.getElementById("btn-lib-peek").addEventListener("click", () => {
+    const top = sim.library.slice(0, 5);
+    const body = document.createElement("div");
+    body.className = "cards-row";
+    body.innerHTML = top.length ? top.map((c, i) => `
+      <div class="mtg-card" style="width:162px;">
+        <div class="mtg-name-jp">${i + 1}. ${escapeHtml(CARD_DB[c.name].jp)}</div>
+        <div class="mtg-name-en">${escapeHtml(CARD_DB[c.name].en)}</div>
+        <div class="mtg-type">${escapeHtml(CARD_DB[c.name].typeJp)}</div>
+      </div>`).join("") : `<span class="empty-hint">空</span>`;
+    openModal({ title: "ライブラリー上5枚の確認（変更なし）", bodyEl: body, buttons: [{ label: "閉じる", cls: "primary", onClick: closeModal }] });
+  });
+  document.getElementById("btn-sync-calc").addEventListener("click", () => {
+    const nLib = sim.library.length;
+    document.getElementById("calc-N").value = nLib;
+    document.getElementById("calc-n").value = 1;
+    document.getElementById("calc-m").value = 1;
+    document.querySelector('.tab-btn[data-tab="prob"]').click();
+    updateCalc();
+    showToast(`残ライブラリー ${nLib} 枚を確率計算機へ転送しました`);
+  });
+
+  /* ==================== TAB 2: PROBABILITY & MONTE CARLO ==================== */
+  function renderProbTab() {
+    const preset = getActivePreset();
+    const deck = buildDeckFromPreset(preset);
+    const st = deckStats(deck);
+    const baseSt = deckStats(MAIN_DECK);
+
+    document.getElementById("prob-active-desc").textContent =
+      `構成: ${preset.name}（計${st.total}枚・青${st.blue}枚・ピッチ${st.pitch}枚・土地${st.landsTotal}枚［物理${st.landsPhys}+Sink${st.landsMdfc}］）`;
+
+    const kpis = [
+      { label: "1T目《虚空の盃》X=1 (7枚)", val: `${st.pT1Chalice.toFixed(2)}%`, sub: `盃${st.chalice}・ソル${st.sol}・花びら${st.petal}`, cls: "amber" },
+      { label: "1T目《実物提示教育》(7枚)", val: `${st.pT1ST.toFixed(2)}%`, sub: `ソル+花びら等`, cls: "violet" },
+      { label: "先手2T目《S&T》/《食糧補充》(8枚)", val: `${st.pT2ST.toFixed(2)}%`, sub: `食糧補充単体: ${st.pT2Stock.toFixed(2)}%`, cls: "accent" },
+      { label: "先手2T目《星間航路》通常(8枚)", val: `${st.pT2Consult.toFixed(2)}%`, sub: `枚数: ${st.consult}枚`, cls: "accent" },
+      { label: "《S&T》＋相方(8枚)", val: `${st.pSTPay8.toFixed(2)}%`, sub: `全知${st.omni}+Atraxa${st.atraxa}+Emrakul${st.emrakul}`, cls: "violet" },
+      { label: "初手ピッチ1枚以上 / 孤立率", val: `${st.pPitch7.toFixed(1)}%`, sub: `他青0枚で撃てない率: ${st.deadSingleCond.toFixed(2)}%`, cls: "emerald" },
+      { label: "初手土地0枚 (Sink込 / 物理)", val: `${st.p0LandTot.toFixed(2)}%`, sub: `物理${st.landsPhys}枚換算: ${st.p0LandPhys.toFixed(2)}%`, cls: "" },
+      { label: "初手ソルランド / 裏切り者の都", val: `${st.pSol7.toFixed(1)}%`, sub: `都(${st.city}枚)1枚以上: ${st.pCity7.toFixed(1)}%`, cls: "" }
+    ];
+    if (st.leyline > 0) {
+      kpis.unshift({
+        label: "0T目《力線》or 1T目《盃》X=1",
+        val: `${st.pT0LeyOrT1Ch.toFixed(2)}%`,
+        sub: `力線単独7枚: ${st.pLey7.toFixed(2)}%`,
+        cls: "emerald"
+      });
+    }
+
+    document.getElementById("prob-kpi-grid").innerHTML = kpis.map(k => `
+      <div class="kpi-card ${k.cls}">
+        <div class="kpi-label">${escapeHtml(k.label)}</div>
+        <div class="kpi-val">${escapeHtml(k.val)}</div>
+        <div class="kpi-sub">${escapeHtml(k.sub)}</div>
+      </div>`).join("");
+
+    // SVG Chart A: Land distribution (0..5+)
+    const landLabels = ["0", "1", "2", "3", "4", "5+"];
+    const totVals = [0,1,2,3,4].map(k => pExactPct(st.total, st.landsTotal, 7, k));
+    totVals.push(pAtLeastPct(st.total, st.landsTotal, 7, 5));
+    const physVals = [0,1,2,3,4].map(k => pExactPct(st.total, st.landsPhys, 7, k));
+    physVals.push(pAtLeastPct(st.total, st.landsPhys, 7, 5));
+    document.getElementById("chart-lands").innerHTML = buildGroupedBarSVG(landLabels, [
+      { name: `Sink込(${st.landsTotal})`, color: "#38bdf8", vals: totVals },
+      { name: `物理土地(${st.landsPhys})`, color: "#94a3b8", vals: physVals }
+    ], 40);
+
+    // SVG Chart B: Key KPIs comparison vs Main 60
+    const cmpLabels = ["1T盃", "2TS&T", "S&T+相方", "ピッチ有", "ソル有"];
+    const curVals = [st.pT1Chalice, st.pT2ST, st.pSTPay8, st.pPitch7, st.pSol7];
+    const bVals = [baseSt.pT1Chalice, baseSt.pT2ST, baseSt.pSTPay8, baseSt.pPitch7, baseSt.pSol7];
+    document.getElementById("chart-kpis").innerHTML = buildGroupedBarSVG(cmpLabels, [
+      { name: "現在構成", color: "#a78bfa", vals: curVals },
+      { name: "メイン60", color: "#475569", vals: bVals }
+    ], 80);
+
+    // Quick card buttons for calculator
+    const quickDefs = [
+      ["Show and Tell", "S&T"], ["Omniscience", "全知"], ["Atraxa, Grand Unifier", "Atraxa"],
+      ["Stock Up", "食糧補充"], ["Consult the Star Charts", "星間航路"], ["Chalice of the Void", "盃"],
+      ["Leyline of the Void", "力線"], ["Force of Will", "FoW"], ["Mystical Dispute", "論争"],
+      ["Consign to Memory", "放逐"], ["Negate", "否認"], ["Trickbind", "策略縛り"]
+    ];
+    document.getElementById("calc-quick-cards").innerHTML = quickDefs.map(([en, lbl]) => {
+      const cnt = deck[en] || 0;
+      return `<button type="button" class="btn xs" data-qc="${cnt}">${escapeHtml(lbl)}(${cnt})</button>`;
+    }).join("") +
+      `<button type="button" class="btn xs" data-qc="${st.blue}">青カード(${st.blue})</button>` +
+      `<button type="button" class="btn xs" data-qc="${st.landsTotal}">土地(${st.landsTotal})</button>` +
+      `<button type="button" class="btn xs" data-qc="${st.sol}">ソルランド(${st.sol})</button>`;
+
+    document.querySelectorAll("[data-qc]").forEach(b => {
+      b.addEventListener("click", () => {
+        document.getElementById("calc-K").value = b.dataset.qc;
+        updateCalc();
+      });
+    });
+
+    updateCalc();
+    renderLeylineStats(st);
+  }
+
+  function buildGroupedBarSVG(labels, series, maxOverride) {
+    const W = 520, H = 220, padL = 38, padR = 14, padT = 26, padB = 34;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const maxVal = Math.max(maxOverride || 10, ...series.flatMap(s => s.vals), 10);
+    const step = plotW / labels.length;
+    const bw = Math.min(28, (step - 14) / series.length);
+
+    let out = `<svg class="svg-chart" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    // grid
+    for (let i = 0; i <= 4; i++) {
+      const v = (maxVal * i) / 4;
+      const y = padT + plotH - (plotH * i) / 4;
+      out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#24385c" stroke-dasharray="3,3" stroke-width="1"/>`;
+      out += `<text x="${padL - 5}" y="${y + 4}" text-anchor="end" font-size="10" fill="#6c84ab">${v.toFixed(0)}%</text>`;
+    }
+    // legend
+    let lx = padL;
+    series.forEach(s => {
+      out += `<rect x="${lx}" y="6" width="10" height="10" rx="2" fill="${s.color}"/>`;
+      out += `<text x="${lx + 14}" y="15" font-size="11" fill="#9ab0d4">${escapeHtml(s.name)}</text>`;
+      lx += 110;
+    });
+    // bars
+    labels.forEach((lbl, i) => {
+      const cx = padL + step * i + step / 2;
+      const totalGroupW = bw * series.length + (series.length - 1) * 4;
+      series.forEach((s, si) => {
+        const val = s.vals[i] || 0;
+        const h = Math.max(1, (val / maxVal) * plotH);
+        const x = cx - totalGroupW / 2 + si * (bw + 4);
+        const y = padT + plotH - h;
+        out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${s.color}"/>`;
+        out += `<text x="${(x + bw / 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#cbd5e1">${val.toFixed(1)}</text>`;
+      });
+      out += `<text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#9ab0d4">${escapeHtml(lbl)}</text>`;
+    });
+    out += `</svg>`;
+    return out;
+  }
+
+  function updateCalc() {
+    const N = Math.max(1, parseInt(document.getElementById("calc-N").value, 10) || 53);
+    const K = Math.min(N, Math.max(0, parseInt(document.getElementById("calc-K").value, 10) || 0));
+    const n = Math.min(N, Math.max(1, parseInt(document.getElementById("calc-n").value, 10) || 1));
+    const m = Math.min(n, Math.max(1, parseInt(document.getElementById("calc-m").value, 10) || 1));
+    const ge = pAtLeastPct(N, K, n, m);
+    document.getElementById("calc-result-banner").innerHTML =
+      `<span><strong>残ライブラリー ${N}枚</strong>（対象残り ${K}枚）から <strong>${n}枚</strong>引いたとき、<strong>${m}枚以上</strong>引く厳密確率：</span>
+       <strong style="font-size:16px;font-family:var(--mono);color:#fff;">${ge.toFixed(2)}%</strong>`;
+
+    const maxShow = Math.min(K, n);
+    let rows = `<thead><tr><th>枚数</th><th class="num">確率</th><th>分布</th></tr></thead><tbody>`;
+    for (let k = 0; k <= maxShow; k++) {
+      const p = pExactPct(N, K, n, k);
+      rows += `<tr><td>ぴったり ${k}枚</td><td class="num">${p.toFixed(2)}%</td>
+        <td><div class="bar-inline"><div class="bar-track"><div class="bar-fill ${k >= m ? "emerald" : ""}" style="width:${Math.min(100, p)}%"></div></div></div></td></tr>`;
+    }
+    rows += `</tbody>`;
+    document.getElementById("calc-dist-table").innerHTML = rows;
+  }
+
+  ["calc-N", "calc-K", "calc-n", "calc-m"].forEach(id => document.getElementById(id).addEventListener("input", updateCalc));
+  document.querySelectorAll("[data-calc-mode]").forEach(b => b.addEventListener("click", () => {
+    document.getElementById("calc-N").value = b.dataset.calcMode;
+    updateCalc();
+  }));
+  document.getElementById("btn-calc-from-sim").addEventListener("click", () => {
+    if (!sim) return;
+    document.getElementById("calc-N").value = sim.library.length;
+    updateCalc();
+    showToast(`ひとり回し残枚数 ${sim.library.length} 枚を反映しました`);
+  });
+
+  function renderLeylineStats(st) {
+    const k = st.leyline;
+    document.getElementById("leyline-stat-sub").textContent = `現在構成の《虚空の力線》: ${k}枚`;
+    if (k === 0) {
+      document.getElementById("leyline-table-wrap").innerHTML = `<span class="small-muted">現在の構成に《虚空の力線》は入っていません（対ホガーク構成を選択すると表示）。</span>`;
+      return;
+    }
+    const p7 = pAtLeastPct(st.total, k, 7, 1) / 100;
+    const p2 = pAtLeastPct(st.total, k, 7, 2);
+    const m1 = (1 - Math.pow(1 - p7, 2)) * 100;
+    const m2 = (1 - Math.pow(1 - p7, 3)) * 100;
+    const hc = pAtLeastPct(st.total, st.petal, 10, 2);
+    document.getElementById("leyline-table-wrap").innerHTML = `
+      <table>
+        <thead><tr><th>指標</th><th class="num">確率</th><th>補足</th></tr></thead>
+        <tbody>
+          <tr><td>初手7枚で1枚以上</td><td class="num">${(p7*100).toFixed(2)}%</td><td>0T目配置可能</td></tr>
+          <tr><td>初手7枚で2枚以上（ダブり）</td><td class="num">${p2.toFixed(2)}%</td><td>対Dimirは両方置き、対緑型は活性の力ケアで検討</td></tr>
+          <tr><td>1マリガン込（7→6）</td><td class="num">${m1.toFixed(2)}%</td><td>独立試行ベース</td></tr>
+          <tr><td>2マリガン込（7→6→5）</td><td class="num">${m2.toFixed(2)}%</td><td>コンボパーツ欠損リスクと要トレードオフ</td></tr>
+          <tr><td>後引き素出し上限(10枚中Petal2枚以上)</td><td class="num">${hc.toFixed(2)}%</td><td>黒マナ源はPetal4のみ。原則ほぼ死に札</td></tr>
+        </tbody>
+      </table>`;
+  }
+
+  /* Monte Carlo: Consult the Star Charts X distribution */
+  document.getElementById("btn-run-mc").addEventListener("click", runConsultMC);
+  function runConsultMC() {
+    const trials = parseInt(document.getElementById("mc-trials").value, 10) || 10000;
+    const useLorien = document.getElementById("mc-lorien").checked;
+    const deckObj = buildDeckFromPreset(getActivePreset());
+    // Encode card buckets: 0=Other, 1=City, 2=Tomb, 3=U-land(incl Sink), 4=Lorien, 5=Petal
+    const pool = [];
+    for (const [name, q] of Object.entries(deckObj)) {
+      const m = CARD_DB[name];
+      let code = 0;
+      if (name === "City of Traitors") code = 1;
+      else if (name === "Ancient Tomb") code = 2;
+      else if (m.isBlueLand || m.isMDFCLand) code = 3;
+      else if (name === "Lórien Revealed") code = 4;
+      else if (name === "Lotus Petal") code = 5;
+      for (let i = 0; i < q; i++) pool.push(code);
+    }
+    const N = pool.length;
+
+    const stats = {
+      T2_opt: { sum: 0, le2: 0, eq3: 0, ge4: 0, kick: 0 },
+      T3_opt: { sum: 0, le2: 0, eq3: 0, ge4: 0, kick: 0 },
+      T3_city: { sum: 0, le2: 0, eq3: 0, ge4: 0, kick: 0 },
+      T4_opt: { sum: 0, le2: 0, eq3: 0, ge4: 0, kick: 0 }
     };
 
-    function createCardInstance(key, isToken = false) {
-      const def = isToken
-        ? { en: "Treasure", ja: "宝物トークン", cost: "Token", category: "token", text: "{T}, 宝物を生け贄に捧げる：好きな色1色のマナ1点を加える。" }
-        : CARD_DB[key];
-      return {
-        uid: state.nextUid++,
-        key: key,
-        en: def.en,
-        ja: def.ja,
-        cost: def.cost,
-        category: def.category,
-        text: def.text,
-        isIsland: !!def.isIsland,
-        isToken: isToken,
-        tapped: false,
-        counters: def.defaultCounters || 0
-      };
-    }
-
-    function shuffleArray(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+    const arr = pool.slice();
+    for (let t = 0; t < trials; t++) {
+      // Partial Fisher-Yates for first 10 cards (fast!)
+      for (let i = 0; i < 10; i++) {
+        const j = i + Math.floor(Math.random() * (N - i));
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
       }
-      return arr;
-    }
+      // Track counts for nSeen = 8 (T2), 9 (T3), 10 (T4)
+      let c = 0, tm = 0, u = 0, lr = 0, pt = 0;
+      for (let i = 0; i < 10; i++) {
+        const v = arr[i];
+        if (v === 1) c++; else if (v === 2) tm++; else if (v === 3) u++; else if (v === 4) lr++; else if (v === 5) pt++;
+        if (i === 7 || i === 8 || i === 9) {
+          const turn = i - 5; // 2, 3, 4
+          const effNonCity = tm + u + (useLorien && (tm + u + c >= 1) ? lr : 0);
+          const xOpt = Math.min(turn, effNonCity + (c >= 1 ? 1 : 0));
 
-    function buildDeckFromConfig() {
-      const cards = [];
-      for (const [key, count] of mainDeckConfig) {
-        for (let i = 0; i < count; i++) {
-          cards.push(createCardInstance(key, false));
+          // Kicker {2}{U}{U} check (without Lorien tempo penalty, exact land drop combinations)
+          let canKick = false;
+          for (let cp = 0; cp <= Math.min(1, c); cp++) {
+            for (let tp = 0; tp <= Math.min(tm, turn - cp); tp++) {
+              const up = Math.min(u, turn - cp - tp);
+              if (2 * cp + 2 * tp + up + pt >= 4 && up + pt >= 2) { canKick = true; break; }
+            }
+            if (canKick) break;
+          }
+
+          const key = turn === 2 ? "T2_opt" : turn === 3 ? "T3_opt" : "T4_opt";
+          const stObj = stats[key];
+          stObj.sum += xOpt;
+          if (xOpt <= 2) stObj.le2++; else if (xOpt === 3) stObj.eq3++; else stObj.ge4++;
+          if (canKick) stObj.kick++;
+
+          if (turn === 3) {
+            const xCity = (c >= 1 && effNonCity >= 1) ? Math.min(2, effNonCity) : xOpt;
+            const sc = stats.T3_city;
+            sc.sum += xCity;
+            if (xCity <= 2) sc.le2++; else if (xCity === 3) sc.eq3++; else sc.ge4++;
+            if (canKick) sc.kick++;
+          }
         }
       }
-      return shuffleArray(cards);
     }
 
-    function initGame(preserveMulligan = false) {
-      state.life = 20;
-      state.turn = 1;
-      state.mana = { W: 0, U: 0, C: 0 };
-      state.battlefield = [];
-      state.graveyard = [];
-      state.exile = [];
-      state.selectedHandId = null;
-      if (!preserveMulligan) {
-        state.mulliganCount = 0;
-        state.mulliganActive = false;
-      }
-      state.mulliganSelectedIds = [];
-      state.library = buildDeckFromConfig();
-      state.hand = [];
-      hideMiracleToast();
-      drawCards(7, true);
-      render();
-    }
+    const rows = [
+      ["T2 先手(8枚・最適)", stats.T2_opt],
+      ["T3 先手(9枚・最適)", stats.T3_opt],
+      ["T3 先手(T1都自壊後)", stats.T3_city],
+      ["T4 先手(10枚・最適)", stats.T4_opt]
+    ];
+    document.getElementById("mc-tbody").innerHTML = rows.map(([lbl, o]) => `
+      <tr>
+        <td>${lbl}</td>
+        <td class="num"><strong>${(o.sum / trials).toFixed(2)}</strong></td>
+        <td class="num">${(o.le2 / trials * 100).toFixed(1)}%</td>
+        <td class="num">${(o.eq3 / trials * 100).toFixed(1)}%</td>
+        <td class="num">${(o.ge4 / trials * 100).toFixed(1)}%</td>
+        <td class="num">${(o.kick / trials * 100).toFixed(1)}%</td>
+      </tr>`).join("");
 
-    function resetGame() {
-      initGame(false);
-    }
+    document.getElementById("chart-mc").innerHTML = buildGroupedBarSVG(
+      ["T2最適", "T3最適", "T3都自壊", "T4最適"],
+      [
+        { name: "X≤2(衝動以下)", color: "#f59e0b", vals: rows.map(([, o]) => o.le2 / trials * 100) },
+        { name: "X≥4(衝動以上)", color: "#10b981", vals: rows.map(([, o]) => o.ge4 / trials * 100) }
+      ],
+      100
+    );
+    showToast(`${trials.toLocaleString()}試行のシミュレーションが完了しました`);
+  }
 
-    // ==========================================
-    // 3. CORE ACTIONS
-    // ==========================================
-    function changeLife(delta) {
-      state.life += delta;
-      render();
-    }
-
-    function griselbrandDraw() {
-      state.life -= 7;
-      drawCards(7, true);
-      render();
-    }
-
-    function addMana(color, delta) {
-      state.mana[color] = Math.max(0, state.mana[color] + delta);
-      render();
-    }
-
-    function resetMana() {
-      state.mana = { W: 0, U: 0, C: 0 };
-      render();
-    }
-
-    function drawCards(n, silent = false) {
-      let lastDrawn = null;
-      for (let i = 0; i < n; i++) {
-        if (state.library.length === 0) break;
-        const card = state.library.shift();
-        state.hand.push(card);
-        lastDrawn = card;
-      }
-      if (!silent && lastDrawn) {
-        if (lastDrawn.key === "Terminus") {
-          showMiracleToast(`✨ 奇跡チャンス！《${lastDrawn.ja} / Terminus》を引きました（{W}で即唱可能）`);
-        } else {
-          showMiracleToast(`ドロー：《${lastDrawn.ja}》`);
-        }
-      }
-      render();
-    }
-
-    function nextTurn() {
-      state.turn += 1;
-      state.mana = { W: 0, U: 0, C: 0 };
-      state.battlefield.forEach(c => c.tapped = false);
-      drawCards(1, false);
-    }
-
-    function untapAll() {
-      state.battlefield.forEach(c => c.tapped = false);
-      render();
-    }
-
-    function shuffleLibrary() {
-      shuffleArray(state.library);
-      showMiracleToast("ライブラリーをシャッフルしました。");
-      render();
-    }
-
-    function createTreasure() {
-      state.battlefield.push(createCardInstance("Treasure", true));
-      render();
-    }
-
-    // ==========================================
-    // 4. HAND & BATTLEFIELD MOVEMENTS
-    // ==========================================
-    function inspectCard(card) {
-      state.selectedHandId = card.uid;
-      const el = document.getElementById("inspectorText");
-      el.innerHTML = `<span class="inspector-title">${card.ja} (${card.en}) [${card.cost}]</span>${card.text}`;
-      renderHandOnlyHighlight();
-    }
-
-    function renderHandOnlyHighlight() {
-      document.querySelectorAll(".hand-card").forEach(el => {
-        const uid = Number(el.dataset.uid);
-        el.classList.toggle("selected", uid === state.selectedHandId);
-      });
-    }
-
-    function toggleHandMulliganSelect(uid) {
-      const idx = state.mulliganSelectedIds.indexOf(uid);
-      if (idx >= 0) {
-        state.mulliganSelectedIds.splice(idx, 1);
-      } else {
-        if (state.mulliganSelectedIds.length < state.mulliganCount) {
-          state.mulliganSelectedIds.push(uid);
-        }
-      }
-      render();
-    }
-
-    function moveHandToBattlefield(uid) {
-      const idx = state.hand.findIndex(c => c.uid === uid);
-      if (idx === -1) return;
-      const [card] = state.hand.splice(idx, 1);
-      card.tapped = false;
-      if (card.key === "Mystic Sanctuary") {
-        const otherIslands = state.battlefield.filter(c => c.isIsland).length;
-        if (otherIslands < 3) {
-          card.tapped = true;
-          showMiracleToast("《神秘の聖域》は他に島が3つ未満のためタップ状態で戦場に出ました。");
-        }
-      }
-      state.battlefield.push(card);
-      inspectCard(card);
-      render();
-    }
-
-    function moveHandToGraveyard(uid) {
-      const idx = state.hand.findIndex(c => c.uid === uid);
-      if (idx === -1) return;
-      const [card] = state.hand.splice(idx, 1);
-      state.graveyard.push(card);
-      inspectCard(card);
-      render();
-      if (card.key === "Stock Up") {
-        openTopModal(5);
-      } else if (card.key === "Supreme Will") {
-        openTopModal(4);
-      }
-    }
-
-    function moveHandToExile(uid) {
-      const idx = state.hand.findIndex(c => c.uid === uid);
-      if (idx === -1) return;
-      const [card] = state.hand.splice(idx, 1);
-      state.exile.push(card);
-      inspectCard(card);
-      render();
-    }
-
-    function moveHandToBottom(uid) {
-      const idx = state.hand.findIndex(c => c.uid === uid);
-      if (idx === -1) return;
-      const [card] = state.hand.splice(idx, 1);
-      state.library.push(card);
-      render();
-    }
-
-    function toggleTap(uid) {
-      const card = state.battlefield.find(c => c.uid === uid);
-      if (!card) return;
-      card.tapped = !card.tapped;
-      inspectCard(card);
-      render();
-    }
-
-    function adjustCounter(uid, delta, event) {
-      event.stopPropagation();
-      const card = state.battlefield.find(c => c.uid === uid);
-      if (!card) return;
-      card.counters = Math.max(0, card.counters + delta);
-      render();
-    }
-
-    function bounceFromBattlefield(uid, event) {
-      event.stopPropagation();
-      const idx = state.battlefield.findIndex(c => c.uid === uid);
-      if (idx === -1) return;
-      const [card] = state.battlefield.splice(idx, 1);
-      card.tapped = false;
-      if (!card.isToken) {
-        state.hand.push(card);
-      }
-      render();
-    }
-
-    function destroyFromBattlefield(uid, targetZone, event) {
-      event.stopPropagation();
-      const idx = state.battlefield.findIndex(c => c.uid === uid);
-      if (idx === -1) return;
-      const [card] = state.battlefield.splice(idx, 1);
-      card.tapped = false;
-      if (!card.isToken) {
-        if (targetZone === "graveyard") state.graveyard.push(card);
-        else if (targetZone === "exile") state.exile.push(card);
-      }
-      render();
-    }
-
-    // ==========================================
-    // 5. LONDON MULLIGAN
-    // ==========================================
-    function startMulligan() {
-      state.mulliganCount += 1;
-      state.mulliganActive = true;
-      initGame(true);
-    }
-
-    function confirmMulliganBottom() {
-      if (state.mulliganSelectedIds.length !== state.mulliganCount) {
-        alert(`ボトムへ戻すカードをちょうど ${state.mulliganCount} 枚選択してください。`);
-        return;
-      }
-      for (const uid of state.mulliganSelectedIds) {
-        const idx = state.hand.findIndex(c => c.uid === uid);
-        if (idx !== -1) {
-          const [card] = state.hand.splice(idx, 1);
-          state.library.push(card);
-        }
-      }
-      state.mulliganSelectedIds = [];
-      state.mulliganActive = false;
-      render();
-    }
-
-    // ==========================================
-    // 6. TOP DECK MODAL (Stock Up / Supreme Will / Terminus)
-    // ==========================================
-    function openTopModal(n) {
-      state.topRevealCount = Math.min(n, state.library.length);
-      document.getElementById("topModal").classList.add("open");
-      renderTopModal();
-    }
-
-    function closeTopModal() {
-      document.getElementById("topModal").classList.remove("open");
-      render();
-    }
-
-    function setTopN(n) {
-      state.topRevealCount = Math.min(n, state.library.length);
-      renderTopModal();
-    }
-
-    function adjustTopN(delta) {
-      state.topRevealCount = Math.max(0, Math.min(state.library.length, state.topRevealCount + delta));
-      renderTopModal();
-    }
-
-    function moveTopCardTo(index, dest) {
-      if (index < 0 || index >= state.topRevealCount) return;
-      const [card] = state.library.splice(index, 1);
-      state.topRevealCount = Math.max(0, state.topRevealCount - 1);
-      if (dest === "hand") state.hand.push(card);
-      else if (dest === "battlefield") state.battlefield.push(card);
-      else if (dest === "graveyard") state.graveyard.push(card);
-      else if (dest === "bottom") state.library.push(card);
-      renderTopModal();
-      render();
-    }
-
-    function putRemainingTopToBottomRandom() {
-      if (state.topRevealCount <= 0) {
-        closeTopModal();
-        return;
-      }
-      const revealed = state.library.splice(0, state.topRevealCount);
-      shuffleArray(revealed);
-      state.library.push(...revealed);
-      state.topRevealCount = 0;
-      closeTopModal();
-    }
-
-    function renderTopModal() {
-      document.getElementById("topNLabel").textContent = state.topRevealCount;
-      const listEl = document.getElementById("topList");
-      if (state.topRevealCount === 0) {
-        listEl.innerHTML = `<div style="color:#94a3b8; text-align:center; padding:12px;">公開中のカードはありません。</div>`;
-        return;
-      }
-      let html = "";
-      for (let i = 0; i < state.topRevealCount; i++) {
-        const c = state.library[i];
-        html += `
-          <div class="list-row">
-            <div>
-              <div><b>#${i + 1} ${c.ja}</b> <span style="color:#94a3b8; font-size:11px;">(${c.en})</span></div>
-              <div style="font-size:10.5px; color:#cbd5e1;">${c.cost}</div>
+  /* ==================== TAB 3: SIDEBOARD GUIDE & CUSTOM BUILDER ==================== */
+  function renderSideTab() {
+    const grid = document.getElementById("preset-cards-grid");
+    const all = getAllPresets();
+    grid.innerHTML = all.map(p => {
+      const deck = buildDeckFromPreset(p);
+      const st = deckStats(deck);
+      const inList = Object.entries(p.in || {}).map(([k, v]) => `<li>${escapeHtml(CARD_DB[k]?.jp || k)} ×${v}</li>`).join("") || "<li>なし</li>";
+      const outList = Object.entries(p.out || {}).map(([k, v]) => `<li>${escapeHtml(CARD_DB[k]?.jp || k)} ×${v}</li>`).join("") || "<li>なし</li>";
+      const isCustom = !PRESETS.some(bp => bp.id === p.id);
+      const conflict = st.chalice > 0 && st.mv1 > 0;
+      return `
+        <div class="preset-card ${p.id === activePresetId ? "active-preset" : ""}">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+              <strong style="font-size:14px;">${escapeHtml(p.name)}</strong>
+              <span class="badge ${isCustom ? "violet" : "blue"}">${escapeHtml(p.badge || "カスタム")}</span>
             </div>
-            <div class="list-row-actions">
-              <button class="btn-emerald" onclick="moveTopCardTo(${i}, 'hand')">手札へ</button>
-              <button class="btn-primary" onclick="moveTopCardTo(${i}, 'battlefield')">戦場へ</button>
-              <button onclick="moveTopCardTo(${i}, 'graveyard')">墓地へ</button>
-              <button class="btn-amber" onclick="moveTopCardTo(${i}, 'bottom')">ボトムへ</button>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+              <span class="badge">青${st.blue}</span>
+              <span class="badge">ピッチ${st.pitch}</span>
+              <span class="badge ${st.deadSingleCond > 2 ? "amber" : "emerald"}">孤立${st.deadSingleCond.toFixed(2)}%</span>
+              <span class="badge">盃${st.chalice}</span>
+              <span class="badge">探索${st.sel}</span>
+              ${conflict ? '<span class="badge rose">⚠ 盃×MV1衝突</span>' : ''}
             </div>
+            ${p.id !== "main60" ? `
+            <div class="inout-cols" style="margin-bottom:8px;">
+              <div class="inout-box in"><h4>IN</h4><ul>${inList}</ul></div>
+              <div class="inout-box out"><h4>OUT</h4><ul>${outList}</ul></div>
+            </div>` : ""}
+            ${p.oppPlan ? `<p class="small-muted" style="margin:0 0 4px;"><strong>相手想定：</strong>${escapeHtml(p.oppPlan)}</p>` : ""}
+            <p class="small-muted" style="margin:0;"><strong>メモ：</strong>${escapeHtml(p.notes || "")}</p>
           </div>
-        `;
-      }
-      listEl.innerHTML = html;
-    }
-
-    // ==========================================
-    // 7. LIBRARY SEARCH MODAL (Fetchlands)
-    // ==========================================
-    function openSearchModal() {
-      state.searchFilter = "ALL";
-      document.getElementById("searchModal").classList.add("open");
-      renderSearchModal();
-    }
-
-    function filterSearch(type) {
-      state.searchFilter = type;
-      renderSearchModal();
-    }
-
-    function fetchFromLibrary(uid, dest) {
-      const idx = state.library.findIndex(c => c.uid === uid);
-      if (idx === -1) return;
-      const [card] = state.library.splice(idx, 1);
-      if (dest === "battlefield") {
-        card.tapped = false;
-        if (card.key === "Mystic Sanctuary") {
-          const otherIslands = state.battlefield.filter(c => c.isIsland).length;
-          if (otherIslands < 3) card.tapped = true;
-        }
-        state.battlefield.push(card);
-      } else if (dest === "hand") {
-        state.hand.push(card);
-      } else if (dest === "top") {
-        shuffleArray(state.library);
-        state.library.unshift(card);
-        closeModal("searchModal");
-        render();
-        return;
-      }
-      shuffleArray(state.library);
-      closeModal("searchModal");
-      render();
-    }
-
-    function renderSearchModal() {
-      const listEl = document.getElementById("searchList");
-      const filtered = state.library.filter(c => {
-        if (state.searchFilter === "FETCH") {
-          return c.key === "Plains" || c.key === "Island" || c.key === "Mystic Sanctuary";
-        }
-        if (state.searchFilter === "LAND") {
-          return c.category === "land";
-        }
-        return true;
-      });
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div style="color:#94a3b8; text-align:center; padding:12px;">該当カードが山札にありません。</div>`;
-        return;
-      }
-      listEl.innerHTML = filtered.map(c => `
-        <div class="list-row">
-          <div><b>${c.ja}</b> <span style="color:#94a3b8; font-size:11px;">(${c.en})</span></div>
-          <div class="list-row-actions">
-            <button class="btn-primary" onclick="fetchFromLibrary(${c.uid}, 'battlefield')">戦場へ</button>
-            <button class="btn-emerald" onclick="fetchFromLibrary(${c.uid}, 'hand')">手札へ</button>
-            <button class="btn-amber" onclick="fetchFromLibrary(${c.uid}, 'top')">トップへ</button>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="btn sm primary" data-apply-id="${escapeHtml(p.id)}" type="button">この構成を適用</button>
+            <button class="btn sm violet" data-play-id="${escapeHtml(p.id)}" type="button">適用してひとり回し</button>
+            ${isCustom ? `<button class="btn sm rose" data-del-custom="${escapeHtml(p.id)}" type="button">削除</button>` : ""}
           </div>
+        </div>`;
+    }).join("");
+
+    grid.querySelectorAll("[data-apply-id]").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.applyId, false)));
+    grid.querySelectorAll("[data-play-id]").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.playId, true)));
+    grid.querySelectorAll("[data-del-custom]").forEach(b => b.addEventListener("click", () => {
+      customPresets = customPresets.filter(c => c.id !== b.dataset.delCustom);
+      saveJSON(LS_CUSTOM_PRESETS, customPresets);
+      if (activePresetId === b.dataset.delCustom) activePresetId = "main60";
+      syncPresetSelectors();
+      renderSideTab();
+      showToast("カスタム構成を削除しました");
+    }));
+
+    renderCustomBuilder();
+  }
+
+  let cbOut = {};
+  let cbIn = {};
+
+  function renderCustomBuilder() {
+    const mainBox = document.getElementById("cb-main-list");
+    mainBox.innerHTML = Object.entries(MAIN_DECK).map(([name, maxQ]) => {
+      const q = cbOut[name] || 0;
+      return `<div class="qty-row">
+        <span>${escapeHtml(CARD_DB[name].jp)} <span class="small-muted">(${maxQ})</span></span>
+        <div class="qty-ctrl">
+          <button type="button" class="btn xs" data-cb-out-dec="${escapeHtml(name)}">-</button>
+          <span class="qty-val" style="color:${q ? "#fda4af" : "inherit"};">${q}</span>
+          <button type="button" class="btn xs" data-cb-out-inc="${escapeHtml(name)}">+</button>
         </div>
-      `).join("");
-    }
+      </div>`;
+    }).join("");
 
-    // ==========================================
-    // 8. GRAVEYARD & EXILE MODAL
-    // ==========================================
-    function openZoneModal(zoneName) {
-      state.activeZoneModal = zoneName;
-      document.getElementById("zoneModalTitle").textContent = zoneName === "graveyard" ? `墓地 (${state.graveyard.length}枚)` : `追放領域 (${state.exile.length}枚)`;
-      document.getElementById("zoneModal").classList.add("open");
-      renderZoneModal();
-    }
-
-    function moveZoneCard(uid, dest) {
-      const arr = state.activeZoneModal === "graveyard" ? state.graveyard : state.exile;
-      const idx = arr.findIndex(c => c.uid === uid);
-      if (idx === -1) return;
-      const [card] = arr.splice(idx, 1);
-      if (dest === "hand") state.hand.push(card);
-      else if (dest === "battlefield") state.battlefield.push(card);
-      else if (dest === "top") state.library.unshift(card);
-      renderZoneModal();
-      render();
-    }
-
-    function renderZoneModal() {
-      const arr = state.activeZoneModal === "graveyard" ? state.graveyard : state.exile;
-      const listEl = document.getElementById("zoneList");
-      if (arr.length === 0) {
-        listEl.innerHTML = `<div style="color:#94a3b8; text-align:center; padding:12px;">カードはありません。</div>`;
-        return;
-      }
-      listEl.innerHTML = arr.map(c => `
-        <div class="list-row">
-          <div><b>${c.ja}</b> <span style="color:#94a3b8; font-size:11px;">(${c.en})</span></div>
-          <div class="list-row-actions">
-            <button class="btn-emerald" onclick="moveZoneCard(${c.uid}, 'hand')">手札へ</button>
-            <button class="btn-primary" onclick="moveZoneCard(${c.uid}, 'battlefield')">戦場へ</button>
-            <button class="btn-amber" onclick="moveZoneCard(${c.uid}, 'top')">山札トップへ</button>
-          </div>
+    const sideBox = document.getElementById("cb-side-list");
+    sideBox.innerHTML = Object.entries(SIDEBOARD).map(([name, maxQ]) => {
+      const q = cbIn[name] || 0;
+      return `<div class="qty-row">
+        <span>${escapeHtml(CARD_DB[name].jp)} <span class="small-muted">(${maxQ})</span></span>
+        <div class="qty-ctrl">
+          <button type="button" class="btn xs" data-cb-in-dec="${escapeHtml(name)}">-</button>
+          <span class="qty-val" style="color:${q ? "#6ee7b7" : "inherit"};">${q}</span>
+          <button type="button" class="btn xs" data-cb-in-inc="${escapeHtml(name)}">+</button>
         </div>
-      `).join("");
+      </div>`;
+    }).join("");
+
+    mainBox.querySelectorAll("[data-cb-out-inc]").forEach(b => b.addEventListener("click", () => {
+      const n = b.dataset.cbOutInc;
+      cbOut[n] = Math.min(MAIN_DECK[n], (cbOut[n] || 0) + 1);
+      renderCustomBuilder();
+    }));
+    mainBox.querySelectorAll("[data-cb-out-dec]").forEach(b => b.addEventListener("click", () => {
+      const n = b.dataset.cbOutDec;
+      if ((cbOut[n] || 0) > 1) cbOut[n] -= 1; else delete cbOut[n];
+      renderCustomBuilder();
+    }));
+    sideBox.querySelectorAll("[data-cb-in-inc]").forEach(b => b.addEventListener("click", () => {
+      const n = b.dataset.cbInInc;
+      cbIn[n] = Math.min(SIDEBOARD[n], (cbIn[n] || 0) + 1);
+      renderCustomBuilder();
+    }));
+    sideBox.querySelectorAll("[data-cb-in-dec]").forEach(b => b.addEventListener("click", () => {
+      const n = b.dataset.cbInDec;
+      if ((cbIn[n] || 0) > 1) cbIn[n] -= 1; else delete cbIn[n];
+      renderCustomBuilder();
+    }));
+
+    const outTot = Object.values(cbOut).reduce((a, b) => a + b, 0);
+    const inTot = Object.values(cbIn).reduce((a, b) => a + b, 0);
+    const deckTot = 60 - outTot + inTot;
+    document.getElementById("cb-out-total").textContent = `OUT: ${outTot}`;
+    document.getElementById("cb-in-total").textContent = `IN: ${inTot}`;
+
+    const tempDeck = buildDeckFromPreset({ out: cbOut, in: cbIn });
+    const st = deckStats(tempDeck);
+    const banner = document.getElementById("cb-status-banner");
+    const conflict = st.chalice > 0 && st.mv1 > 0;
+    banner.className = "banner " + (deckTot !== 60 || conflict ? "rose" : "blue");
+    banner.innerHTML = `<span>合計: <strong>${deckTot}枚</strong>（IN ${inTot} / OUT ${outTot}）｜ 青<strong>${st.blue}</strong> ・ ピッチ<strong>${st.pitch}</strong> ・ 孤立率<strong>${st.deadSingleCond.toFixed(2)}%</strong> ・ 土地<strong>${st.landsTotal}</strong> ・ 盃<strong>${st.chalice}</strong> ・ MV1<strong>${st.mv1}</strong></span>
+      ${conflict ? '<strong>⚠ 自分の盃X=1とMV1（記憶への放逐）が衝突しています！</strong>' : deckTot !== 60 ? '<strong>⚠ 60枚に合わせて調整してください</strong>' : '<span>✓ 有効な60枚構成</span>'}`;
+
+    const savedWrap = document.getElementById("cb-saved-list");
+    savedWrap.innerHTML = customPresets.length
+      ? customPresets.map(p => `<span class="badge violet" style="margin:2px;">${escapeHtml(p.name)}（${escapeHtml(p.badge)}）</span>`).join("")
+      : `<span class="small-muted">まだカスタム構成は保存されていません。</span>`;
+  }
+
+  document.getElementById("btn-cb-reset").addEventListener("click", () => { cbOut = {}; cbIn = {}; renderCustomBuilder(); });
+  document.getElementById("btn-cb-save").addEventListener("click", () => {
+    const outTot = Object.values(cbOut).reduce((a, b) => a + b, 0);
+    const inTot = Object.values(cbIn).reduce((a, b) => a + b, 0);
+    if (60 - outTot + inTot !== 60) {
+      showToast("合計が60枚になるようにIN/OUT枚数を揃えてください");
+      return;
     }
+    const name = document.getElementById("cb-name").value.trim() || `カスタム #${customPresets.length + 1}`;
+    const notes = document.getElementById("cb-note").value.trim();
+    const id = "custom_" + Date.now();
+    customPresets.push({ id, name, badge: `${inTot} IN / ${outTot} OUT`, in: { ...cbIn }, out: { ...cbOut }, oppPlan: "", notes });
+    saveJSON(LS_CUSTOM_PRESETS, customPresets);
+    activePresetId = id;
+    document.getElementById("cb-name").value = "";
+    document.getElementById("cb-note").value = "";
+    syncPresetSelectors();
+    renderSideTab();
+    showToast(`「${name}」を保存しました`);
+  });
+  document.getElementById("btn-cb-apply").addEventListener("click", () => {
+    const outTot = Object.values(cbOut).reduce((a, b) => a + b, 0);
+    const inTot = Object.values(cbIn).reduce((a, b) => a + b, 0);
+    if (60 - outTot + inTot !== 60) { showToast("合計60枚にしてから適用してください"); return; }
+    const id = "custom_temp";
+    customPresets = customPresets.filter(c => c.id !== id);
+    customPresets.unshift({ id, name: "一時カスタム", badge: `${inTot} IN / ${outTot} OUT`, in: { ...cbIn }, out: { ...cbOut }, oppPlan: "", notes: "ビルダーから一時適用" });
+    activePresetId = id;
+    syncPresetSelectors();
+    renderSideTab();
+    showToast("一時カスタムを適用しました（ひとり回し/確率タブで検証可）");
+  });
 
-    // ==========================================
-    // 9. SIDEBOARD MODAL
-    // ==========================================
-    function openSideboardModal() {
-      document.getElementById("sbModal").classList.add("open");
-      renderSideboardModal();
+  /* ==================== TAB 4: EXPORT, RULES, MATCH LOG ==================== */
+  document.querySelectorAll(".exp-mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".exp-mode-btn").forEach(b => b.classList.toggle("active", b === btn));
+      exportMode = btn.dataset.exp;
+      renderExport();
+    });
+  });
+
+  function formatLine(name, q) {
+    const m = CARD_DB[name];
+    if (exportMode === "en") return `${q} ${m.en}`;
+    if (exportMode === "jp") return `${q} ${m.jp}`;
+    return `${q} ${m.jp} / ${m.en}`;
+  }
+  function renderExport() {
+    const mainLines = Object.entries(MAIN_DECK).map(([n, q]) => formatLine(n, q));
+    const sideLines = Object.entries(SIDEBOARD).map(([n, q]) => formatLine(n, q));
+    document.getElementById("export-textarea").value =
+      `// Mainboard (60)\n${mainLines.join("\n")}\n\n// Sideboard (15)\n${sideLines.join("\n")}`;
+
+    let rows = `<thead><tr><th>区分</th><th>カード</th><th class="num">枚</th><th>コスト/MV</th><th>属性</th></tr></thead><tbody>`;
+    Object.entries(MAIN_DECK).forEach(([n, q]) => {
+      const m = CARD_DB[n];
+      rows += `<tr><td>Main</td><td>${escapeHtml(m.jp)} <span class="small-muted">${escapeHtml(m.en)}</span></td><td class="num">${q}</td><td>${escapeHtml(m.cost || "Land")} (${m.mv})</td><td>${m.isBlue ? "青" : m.color === "C" ? "無" : "黒"}</td></tr>`;
+    });
+    Object.entries(SIDEBOARD).forEach(([n, q]) => {
+      const m = CARD_DB[n];
+      rows += `<tr><td><span class="badge violet">Side</span></td><td>${escapeHtml(m.jp)} <span class="small-muted">${escapeHtml(m.en)}</span></td><td class="num">${q}</td><td>${escapeHtml(m.cost || "Land")} (${m.mv})</td><td>${m.isBlue ? "青" : m.color === "C" ? "無" : "黒"}</td></tr>`;
+    });
+    rows += `</tbody>`;
+    document.getElementById("deck-summary-table").innerHTML = rows;
+  }
+
+  document.getElementById("btn-copy-list").addEventListener("click", async () => {
+    const txt = document.getElementById("export-textarea").value;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast("リストをクリップボードにコピーしました");
+    } catch {
+      document.getElementById("export-textarea").select();
+      document.execCommand("copy");
+      showToast("リストをコピーしました");
     }
+  });
+  document.getElementById("btn-dl-list").addEventListener("click", () => {
+    const txt = document.getElementById("export-textarea").value;
+    downloadBlob(new Blob([txt], { type: "text/plain;charset=utf-8" }), `chalice-omnitell-75-${exportMode}.txt`);
+  });
 
-    function swapCardConfig(key, toSideboard) {
-      if (toSideboard) {
-        const mIdx = mainDeckConfig.findIndex(item => item[0] === key && item[1] > 0);
-        if (mIdx === -1) return;
-        mainDeckConfig[mIdx][1] -= 1;
-        if (mainDeckConfig[mIdx][1] === 0) mainDeckConfig.splice(mIdx, 1);
+  function downloadBlob(blob, filename) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+  }
 
-        const sIdx = sideDeckConfig.findIndex(item => item[0] === key);
-        if (sIdx >= 0) sideDeckConfig[sIdx][1] += 1;
-        else sideDeckConfig.push([key, 1]);
-      } else {
-        const sIdx = sideDeckConfig.findIndex(item => item[0] === key && item[1] > 0);
-        if (sIdx === -1) return;
-        sideDeckConfig[sIdx][1] -= 1;
-        if (sideDeckConfig[sIdx][1] === 0) sideDeckConfig.splice(sIdx, 1);
+  // Rules search & tag filters
+  let activeRuleTag = "すべて";
+  function renderRules() {
+    const tags = ["すべて", ...Array.from(new Set(RULES_FAQ.map(r => r.tag)))];
+    document.getElementById("rule-tags").innerHTML = tags.map(t =>
+      `<button type="button" class="chip-filter ${t === activeRuleTag ? "active" : ""}" data-rtag="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+    ).join("");
+    document.querySelectorAll("[data-rtag]").forEach(b => b.addEventListener("click", () => {
+      activeRuleTag = b.dataset.rtag;
+      renderRules();
+    }));
 
-        const mIdx = mainDeckConfig.findIndex(item => item[0] === key);
-        if (mIdx >= 0) mainDeckConfig[mIdx][1] += 1;
-        else mainDeckConfig.push([key, 1]);
-      }
-      renderSideboardModal();
-    }
+    const q = document.getElementById("rule-search").value.trim().toLowerCase();
+    const list = RULES_FAQ.filter(r => {
+      const okTag = activeRuleTag === "すべて" || r.tag === activeRuleTag;
+      const okQ = !q || r.title.toLowerCase().includes(q) || r.body.toLowerCase().includes(q) || r.tag.toLowerCase().includes(q);
+      return okTag && okQ;
+    });
+    document.getElementById("rules-container").innerHTML = list.length ? list.map(r => `
+      <div class="rule-card ${r.level}">
+        <div class="rule-head">
+          <span class="rule-title">${escapeHtml(r.title)}</span>
+          <span class="badge">${escapeHtml(r.tag)}</span>
+        </div>
+        <p class="rule-body">${escapeHtml(r.body)}</p>
+      </div>`).join("") : `<div class="small-muted">該当するルール項目はありません。</div>`;
+  }
+  document.getElementById("rule-search").addEventListener("input", renderRules);
 
-    function applySideboardAndRestart() {
-      closeModal("sbModal");
-      initGame(false);
-    }
+  // Match logs
+  document.getElementById("mf-date").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("match-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const rec = {
+      id: Date.now(),
+      date: document.getElementById("mf-date").value,
+      opp: document.getElementById("mf-opp").value,
+      pd: document.getElementById("mf-pd").value,
+      result: document.getElementById("mf-result").value,
+      mull: document.getElementById("mf-mull").value.trim(),
+      memo: document.getElementById("mf-memo").value.trim()
+    };
+    matchLogs.unshift(rec);
+    saveJSON(LS_MATCH_LOGS, matchLogs);
+    document.getElementById("mf-mull").value = "";
+    document.getElementById("mf-memo").value = "";
+    renderMatchLogs();
+    showToast("対戦記録を追加しました");
+  });
 
-    function renderSideboardModal() {
-      const mTotal = mainDeckConfig.reduce((acc, x) => acc + x[1], 0);
-      const sTotal = sideDeckConfig.reduce((acc, x) => acc + x[1], 0);
-      document.getElementById("sbMainTotal").textContent = mTotal;
-      document.getElementById("sbSideTotal").textContent = sTotal;
+  function renderMatchLogs() {
+    const total = matchLogs.length;
+    let wins = 0, losses = 0, draws = 0;
+    const byOpp = {};
+    matchLogs.forEach(r => {
+      const w = r.result.startsWith("2-");
+      const l = r.result.endsWith("-2");
+      if (w) wins++; else if (l) losses++; else draws++;
+      if (!byOpp[r.opp]) byOpp[r.opp] = { w: 0, l: 0, d: 0 };
+      if (w) byOpp[r.opp].w++; else if (l) byOpp[r.opp].l++; else byOpp[r.opp].d++;
+    });
+    const wr = wins + losses > 0 ? (wins / (wins + losses) * 100).toFixed(1) : "—";
+    document.getElementById("log-kpi-grid").innerHTML = `
+      <div class="kpi-card accent"><div class="kpi-label">総マッチ数</div><div class="kpi-val">${total}</div><div class="kpi-sub">${wins}勝 ${losses}敗 ${draws}分</div></div>
+      <div class="kpi-card ${wr !== "—" && Number(wr) >= 50 ? "emerald" : "amber"}"><div class="kpi-label">マッチ勝率</div><div class="kpi-val">${wr === "—" ? "—" : wr + "%"}</div><div class="kpi-sub">引分除く勝率</div></div>`;
 
-      let html = `<div style="font-weight:700; color:#38bdf8;">▼ メインボード (${mTotal}枚)</div>`;
-      for (const [key, cnt] of mainDeckConfig) {
-        const def = CARD_DB[key];
-        html += `
-          <div class="list-row">
-            <div><b>${cnt}x</b> ${def.ja} <span style="color:#94a3b8; font-size:11px;">(${def.en})</span></div>
-            <button class="btn-amber" onclick="swapCardConfig('${key.replace(/'/g, "\\'")}', true)">サイドへ →</button>
-          </div>
-        `;
-      }
-      html += `<div style="font-weight:700; color:#fbbf24; margin-top:8px;">▼ サイドボード (${sTotal}枚)</div>`;
-      for (const [key, cnt] of sideDeckConfig) {
-        const def = CARD_DB[key];
-        html += `
-          <div class="list-row">
-            <div><b>${cnt}x</b> ${def.ja} <span style="color:#94a3b8; font-size:11px;">(${def.en})</span></div>
-            <button class="btn-emerald" onclick="swapCardConfig('${key.replace(/'/g, "\\'")}', false)">← メインへ</button>
-          </div>
-        `;
-      }
-      document.getElementById("sbBody").innerHTML = html;
-    }
+    let sumHtml = `<thead><tr><th>仮想敵</th><th class="num">成績</th><th class="num">勝率</th><th>バー</th></tr></thead><tbody>`;
+    const oppEntries = Object.entries(byOpp);
+    if (!oppEntries.length) sumHtml += `<tr><td colspan="4" class="small-muted">データなし</td></tr>`;
+    else oppEntries.forEach(([opp, v]) => {
+      const p = v.w + v.l > 0 ? v.w / (v.w + v.l) * 100 : 0;
+      sumHtml += `<tr><td>${escapeHtml(opp)}</td><td class="num">${v.w}-${v.l}${v.d ? "-" + v.d : ""}</td><td class="num">${p.toFixed(0)}%</td>
+        <td><div class="bar-track"><div class="bar-fill ${p >= 55 ? "emerald" : p >= 45 ? "amber" : "rose"}" style="width:${p}%"></div></div></td></tr>`;
+    });
+    sumHtml += `</tbody>`;
+    document.getElementById("log-summary-table").innerHTML = sumHtml;
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
+    let hist = `<thead><tr><th>日付</th><th>相手</th><th>先後</th><th>結果</th><th>マリガン</th><th>メモ</th><th></th></tr></thead><tbody>`;
+    if (!matchLogs.length) hist += `<tr><td colspan="7" class="small-muted">まだ対戦ログがありません。</td></tr>`;
+    else matchLogs.forEach(r => {
+      const badgeCls = r.result.startsWith("2-") ? "emerald" : r.result.endsWith("-2") ? "rose" : "amber";
+      hist += `<tr>
+        <td style="white-space:nowrap;">${escapeHtml(r.date)}</td>
+        <td>${escapeHtml(r.opp)}</td>
+        <td>${escapeHtml(r.pd)}</td>
+        <td><span class="badge ${badgeCls}">${escapeHtml(r.result)}</span></td>
+        <td>${escapeHtml(r.mull)}</td>
+        <td>${escapeHtml(r.memo)}</td>
+        <td><button type="button" class="btn xs rose" data-del-log="${r.id}">削除</button></td>
+      </tr>`;
+    });
+    hist += `</tbody>`;
+    const histEl = document.getElementById("log-history-table");
+    histEl.innerHTML = hist;
+    histEl.querySelectorAll("[data-del-log]").forEach(b => b.addEventListener("click", () => {
+      const id = Number(b.dataset.delLog);
+      matchLogs = matchLogs.filter(x => x.id !== id);
+      saveJSON(LS_MATCH_LOGS, matchLogs);
+      renderMatchLogs();
+    }));
+  }
 
-    function showMiracleToast(msg) {
-      const el = document.getElementById("miracleToast");
-      document.getElementById("miracleMsg").textContent = msg;
-      el.classList.add("active");
-    }
+  document.getElementById("btn-export-csv").addEventListener("click", () => {
+    if (!matchLogs.length) { showToast("出力するログがありません"); return; }
+    const esc = s => `"${String(s || "").replace(/"/g, '""')}"`;
+    const lines = ["日付,相手デッキ,先後,結果,マリガン,メモ"];
+    matchLogs.forEach(r => lines.push([r.date, r.opp, r.pd, r.result, r.mull, r.memo].map(esc).join(",")));
+    const csv = "\uFEFF" + lines.join("\r\n");
+    downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "chalice-omnitell-match-log.csv");
+  });
+  document.getElementById("btn-clear-logs").addEventListener("click", () => {
+    if (!matchLogs.length) return;
+    if (!confirm("保存された全対戦ログを削除しますか？")) return;
+    matchLogs = [];
+    saveJSON(LS_MATCH_LOGS, matchLogs);
+    renderMatchLogs();
+  });
 
-    function hideMiracleToast() {
-      document.getElementById("miracleToast").classList.remove("active");
-    }
-
-    // ==========================================
-    // 10. MAIN RENDER LOOP
-    // ==========================================
-    function render() {
-      // Top Stats
-      const lifeEl = document.getElementById("lifeVal");
-      lifeEl.textContent = state.life;
-      lifeEl.classList.toggle("low", state.life <= 7);
-
-      document.getElementById("turnVal").textContent = state.turn;
-      document.getElementById("mullCount").textContent = state.mulliganCount;
-      document.getElementById("libCount").textContent = state.library.length;
-      document.getElementById("gyCount").textContent = state.graveyard.length;
-      document.getElementById("exCount").textContent = state.exile.length;
-      document.getElementById("handCount").textContent = state.hand.length;
-      document.getElementById("bfCount").textContent = state.battlefield.length;
-
-      const sideTotal = sideDeckConfig.reduce((a, b) => a + b[1], 0);
-      document.getElementById("sbCount").textContent = sideTotal;
-
-      const nonTokenBf = state.battlefield.filter(c => !c.isToken).length;
-      const totalCards = state.hand.length + nonTokenBf + state.graveyard.length + state.exile.length + state.library.length;
-      document.getElementById("auditBadge").textContent = `総計:${totalCards}枚`;
-
-      // Mana
-      document.getElementById("manaW").textContent = state.mana.W;
-      document.getElementById("manaU").textContent = state.mana.U;
-      document.getElementById("manaC").textContent = state.mana.C;
-
-      // Mulligan Banner
-      const mullBanner = document.getElementById("mulliganBanner");
-      mullBanner.classList.toggle("active", state.mulliganActive && state.mulliganCount > 0);
-      document.getElementById("mullNeed").textContent = state.mulliganCount;
-      document.getElementById("mullSelected").textContent = state.mulliganSelectedIds.length;
-
-      // Battlefield Render
-      const bfGrid = document.getElementById("bfGrid");
-      if (state.battlefield.length === 0) {
-        bfGrid.innerHTML = `<div class="bf-empty">戦場にカードはありません。手札の「戦」ボタンで場に出せます。</div>`;
-      } else {
-        bfGrid.innerHTML = state.battlefield.map(c => {
-          const typeClass = `type-${c.category}`;
-          const tappedClass = c.tapped ? "tapped" : "";
-          const showCounters = c.key === "Chalice of the Void" || c.key === "Teferi, Time Raveler" || c.counters > 0;
-          return `
-            <div class="bf-card ${typeClass} ${tappedClass}" onclick="toggleTap(${c.uid})">
-              <div>
-                <div class="bf-card-name">${c.ja}</div>
-                <div class="bf-card-sub">${c.en} ${c.tapped ? "[タップ]" : ""}</div>
-              </div>
-              ${showCounters ? `
-                <div class="counter-pill" onclick="event.stopPropagation()">
-                  <span>個数: ${c.counters}</span>
-                  <div>
-                    <button onclick="adjustCounter(${c.uid}, -1, event)">-</button>
-                    <button onclick="adjustCounter(${c.uid}, 1, event)">+</button>
-                  </div>
-                </div>
-              ` : ""}
-              <div class="bf-controls">
-                <button onclick="bounceFromBattlefield(${c.uid}, event)" title="手札へ戻す">手</button>
-                <button onclick="destroyFromBattlefield(${c.uid}, 'graveyard', event)" title="墓地へ送る">墓</button>
-                <button onclick="destroyFromBattlefield(${c.uid}, 'exile', event)" title="追放する">追</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      // Hand Render (7-column grid)
-      const handGrid = document.getElementById("handGrid");
-      handGrid.innerHTML = state.hand.map(c => {
-        const typeClass = `type-${c.category}`;
-        const selClass = c.uid === state.selectedHandId ? "selected" : "";
-        const mullClass = state.mulliganSelectedIds.includes(c.uid) ? "mull-marked" : "";
-        const clickHandler = state.mulliganActive
-          ? `toggleHandMulliganSelect(${c.uid})`
-          : `inspectCard(state.hand.find(x => x.uid === ${c.uid}))`;
-        return `
-          <div class="hand-card ${typeClass} ${selClass} ${mullClass}" data-uid="${c.uid}" onclick="${clickHandler}">
-            <div>
-              <div class="hand-cost">${c.cost}</div>
-              <div class="hand-name-ja">${c.ja}</div>
-              <div class="hand-name-en">${c.en}</div>
-            </div>
-            <div class="hand-btns" onclick="event.stopPropagation()">
-              <button class="btn-primary" onclick="moveHandToBattlefield(${c.uid})">戦</button>
-              <button class="btn-emerald" onclick="moveHandToGraveyard(${c.uid})">墓</button>
-              <button class="btn-purple" onclick="moveHandToExile(${c.uid})">追</button>
-              <button class="btn-amber" onclick="moveHandToBottom(${c.uid})">底</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // Boot
-    initGame(false);
-  </script>
+  /* ==================== INIT ==================== */
+  syncPresetSelectors();
+  newGame();
+  renderProbTab();
+  renderSideTab();
+  renderExport();
+  renderRules();
+  renderMatchLogs();
+})();
+</script>
 </body>
 </html>
